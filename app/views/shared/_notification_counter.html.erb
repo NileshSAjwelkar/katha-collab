@@ -1,0 +1,8 @@
+<%# Notification counter for real-time updates %>
+<% if user.notifications.unread.exists? %>
+  <span class="ml-2 bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center"
+        data-controller="notifications"
+        data-notifications-target="counter">
+    <%= user.notifications.unread.count %>
+  </span>
+<% end %>

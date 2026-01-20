@@ -1,0 +1,87 @@
+<% content_for :title, "Create New Story" %>
+
+<div class="max-w-2xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Create New Story</h1>
+    <p class="text-gray-600 dark:text-gray-400 mt-2">Start a collaborative story that others can join and contribute to.</p>
+  </div>
+
+  <%= form_with model: @story, local: true, class: "space-y-6" do |form| %>
+    <% if @story.errors.any? %>
+      <div class="bg-red-50 dark:bg-red-900/50 border border-red-200 dark:border-red-800 rounded-lg p-4">
+        <h3 class="text-sm font-medium text-red-800 dark:text-red-200 mb-2">Please fix the following errors:</h3>
+        <ul class="text-sm text-red-700 dark:text-red-300 list-disc list-inside space-y-1">
+          <% @story.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="space-y-6">
+      <div>
+        <%= form.label :title, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+        <%= form.text_field :title, class: "w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white", placeholder: "Give your story a compelling title" %>
+      </div>
+
+      <div>
+        <%= form.label :description, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+        <%= form.text_area :description, rows: 4, class: "w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white", placeholder: "Describe what your story will be about..." %>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <%= form.label :theme, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+          <%= form.text_field :theme, class: "w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white", placeholder: "e.g., Fantasy, Sci-Fi, Mystery" %>
+          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Optional: Set a theme or genre for your story</p>
+        </div>
+
+        <div>
+          <%= form.label :max_participants, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+          <%= form.number_field :max_participants, min: 2, max: 20, class: "w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white", placeholder: "5" %>
+          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Maximum number of participants (2-20)</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <%= form.label :session_duration_minutes, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+          <%= form.number_field :session_duration_minutes, min: 15, max: 480, step: 15, class: "w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white", placeholder: "60" %>
+          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Session duration in minutes (15-480)</p>
+        </div>
+
+        <div>
+          <%= form.label :turn_time_limit_minutes, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+          <%= form.number_field :turn_time_limit_minutes, min: 1, max: 15, class: "w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white", placeholder: "3" %>
+          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Time limit per turn in minutes (1-15)</p>
+        </div>
+      </div>
+
+      <div>
+        <%= form.label :opening_line, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+        <%= form.text_area :opening_line, rows: 3, class: "w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white", placeholder: "Start your story with an opening line that will inspire others..." %>
+        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Optional: Provide an opening line to get the story started</p>
+      </div>
+
+      <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+        <h4 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">How it works:</h4>
+        <ul class="text-sm text-blue-700 dark:text-blue-300 space-y-1 list-disc list-inside">
+          <li>Create your story and wait for participants to join</li>
+          <li>Once you have enough participants, you can start the session</li>
+          <li>Participants take turns adding to the story</li>
+          <li>Each turn has a time limit to keep the story flowing</li>
+          <li>The session ends when the time limit is reached</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-700">
+      <%= link_to "Cancel", stories_path, class: "px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors duration-200" %>
+      
+      <div class="flex items-center space-x-3">
+        <%= form.submit "Create as Draft", name: "commit", value: "draft", class: "px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition duration-150 ease-in-out" %>
+        <%= form.submit "Create & Open for Participants", name: "commit", value: "open", class: "px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition duration-150 ease-in-out" %>
+      </div>
+    </div>
+  <% end %>
+</div>

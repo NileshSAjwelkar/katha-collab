@@ -1,0 +1,78 @@
+<%# Notifications list partial for real-time updates %>
+<div id="notifications_list">
+  <% if notifications.any? %>
+    <div class="space-y-4">
+      <% notifications.each do |notification| %>
+        <div id="notification_<%= notification.id %>" class="<%= notification.read? ? 'bg-white' : 'bg-blue-50 border-l-4 border-blue-400' %> border border-gray-200 rounded-lg p-4 shadow-sm">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <p class="text-sm text-gray-900 mb-2">
+                <%= notification.message %>
+              </p>
+              
+              <% if notification.notifiable %>
+                <div class="flex items-center space-x-4">
+                  <% case notification.notifiable_type %>
+                  <% when 'StoryContribution' %>
+                    <% contribution = notification.notifiable %>
+                    <% if contribution && contribution.story %>
+                      <%= link_to contribution.story, 
+                                  class: "text-blue-600 hover:text-blue-800 text-sm font-medium" do %>
+                        View Story: <%= truncate(contribution.story.title, length: 30) %>
+                      <% end %>
+                    <% end %>
+                  <% when 'Story' %>
+                    <% story = notification.notifiable %>
+                    <% if story %>
+                      <%= link_to story, 
+                                  class: "text-blue-600 hover:text-blue-800 text-sm font-medium" do %>
+                        View Story: <%= truncate(story.title, length: 30) %>
+                      <% end %>
+                    <% end %>
+                  <% when 'StorySession' %>
+                    <% session = notification.notifiable %>
+                    <% if session && session.story %>
+                      <%= link_to session.story, 
+                                  class: "text-blue-600 hover:text-blue-800 text-sm font-medium" do %>
+                        View Story: <%= truncate(session.story.title, length: 30) %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                </div>
+              <% end %>
+
+              <div class="flex items-center justify-between mt-3">
+                <span class="text-xs text-gray-500">
+                  <%= time_ago_in_words(notification.created_at) %> ago
+                </span>
+                
+                <% unless notification.read? %>
+                  <%= link_to mark_as_read_notification_path(notification),
+                              method: :patch,
+                              class: "text-xs text-blue-600 hover:text-blue-800 font-medium",
+                              data: { "turbo-method": :patch } do %>
+                    Mark as read
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+            
+            <% unless notification.read? %>
+              <div class="ml-4">
+                <div class="w-2 h-2 bg-blue-600 rounded-full"></div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="text-center py-12">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+      </svg>
+      <h3 class="mt-2 text-sm font-medium text-gray-900">No notifications</h3>
+      <p class="mt-1 text-sm text-gray-500">You're all caught up! No new notifications to show.</p>
+    </div>
+  <% end %>
+</div>

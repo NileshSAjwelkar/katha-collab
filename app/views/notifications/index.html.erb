@@ -1,0 +1,20 @@
+<% content_for :title, "Notifications" %>
+
+<%= turbo_stream_from "user_#{current_user.id}_notifications" %>
+
+<div class="p-6">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Notifications</h1>
+    <div id="mark_all_read_button">
+      <% if @notifications.any?(&:unread?) %>
+        <%= link_to mark_all_as_read_notifications_path, 
+                    class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200",
+                    data: { "turbo-method": :patch, confirm: "Mark all notifications as read?" } do %>
+          Mark All as Read
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%= render "notifications_list", notifications: @notifications %>
+</div>

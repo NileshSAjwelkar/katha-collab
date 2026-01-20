@@ -1,0 +1,2 @@
+module StoryContributionsHelper
+end

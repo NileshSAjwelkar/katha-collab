@@ -1,0 +1,8 @@
+<%# Mark all read button partial for real-time updates %>
+<% if notifications.any?(&:unread?) %>
+  <%= link_to mark_all_as_read_notifications_path, 
+              class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200",
+              data: { "turbo-method": :patch, confirm: "Mark all notifications as read?" } do %>
+    Mark All as Read
+  <% end %>
+<% end %>

@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  theme: MyString
+  genre: MyString
+  description: MyText
+  status: 1
+  max_participants: 1
+  session_duration: 1
+  creator: one
+
+two:
+  title: MyString
+  theme: MyString
+  genre: MyString
+  description: MyText
+  status: 1
+  max_participants: 1
+  session_duration: 1
+  creator: two
