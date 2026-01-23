@@ -1,0 +1,26 @@
+#!/bin/bash
+set -e
+
+echo "Starting Railway deployment setup..."
+
+# Check if DATABASE_URL is set
+if [ -z "$DATABASE_URL" ]; then
+  echo "ERROR: DATABASE_URL environment variable is not set"
+  exit 1
+fi
+
+# Check if SECRET_KEY_BASE is set  
+if [ -z "$SECRET_KEY_BASE" ]; then
+  echo "ERROR: SECRET_KEY_BASE environment variable is not set"
+  exit 1
+fi
+
+echo "Environment variables checked successfully"
+
+# Prepare the database
+echo "Preparing database..."
+bundle exec rails db:prepare
+
+# Start the Rails server
+echo "Starting Rails server..."
+exec bundle exec rails server -p $PORT -e production -b 0.0.0.0

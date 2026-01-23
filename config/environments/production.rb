@@ -88,12 +88,15 @@ Rails.application.configure do
   # Railway-specific configurations
   config.hosts.clear if ENV["RAILWAY_ENVIRONMENT"]
   config.force_ssl = false  # Railway handles SSL termination
-
+  
+  # Allow all origins for Action Cable in production (Railway setup)
+  config.action_cable.allowed_request_origins = [ /.*/ ] if ENV["RAILWAY_ENVIRONMENT"]
+  
   # Action Cable configuration for production
   config.action_cable.url = ENV.fetch("ACTION_CABLE_URL", "/cable")
-  config.action_cable.allowed_request_origins = [ /http:\/\/.*/, /https:\/\/.*/ ]
-
-  # Enable DNS rebinding protection and other `Host` header attacks.
+  
+  # Handle missing database gracefully during startup
+  config.active_record.migration_error = :page_load  # Enable DNS rebinding protection and other `Host` header attacks.
   # config.hosts = [
   #   "example.com",     # Allow requests from example.com
   #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`

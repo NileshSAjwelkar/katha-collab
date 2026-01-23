@@ -5,8 +5,10 @@
     "buildCommand": "bundle install && SECRET_KEY_BASE_DUMMY=dummy_key_for_build bundle exec rails assets:precompile"
   },
   "deploy": {
-    "startCommand": "bundle exec rails server -p $PORT",
+    "startCommand": "./bin/railway-start",
     "healthcheckPath": "/up",
-    "healthcheckTimeout": 300
+    "healthcheckTimeout": 300,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 3
   }
 }
