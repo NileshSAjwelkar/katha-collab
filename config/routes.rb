@@ -1,10 +1,10 @@
 Rails.application.routes.draw do
   devise_for :users
   root "home#index"
-  
+
   # Test route for toast notifications
-  post '/test_toast', to: 'home#test_toast', as: :test_toast
-  
+  post "/test_toast", to: "home#test_toast", as: :test_toast
+
   resources :stories do
     member do
       post :join
@@ -13,12 +13,12 @@ Rails.application.routes.draw do
       post :end_session
       get :chat
     end
-    
-    resources :story_contributions, only: [:create, :destroy]
-    resources :characters, except: [:show]
+
+    resources :story_contributions, only: [ :create, :destroy ]
+    resources :characters, except: [ :show ]
   end
-  
-  resources :notifications, only: [:index] do
+
+  resources :notifications, only: [ :index ] do
     member do
       patch :mark_as_read
     end
@@ -27,7 +27,7 @@ Rails.application.routes.draw do
       post :test_toast
     end
   end
-  
+
   get "home/index"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

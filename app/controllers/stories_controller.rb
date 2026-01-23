@@ -1,16 +1,16 @@
 class StoriesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_story, only: [:show, :edit, :update, :destroy, :join, :leave, :start_session, :end_session, :chat]
-  before_action :ensure_owner, only: [:edit, :update, :destroy, :start_session]
+  before_action :set_story, only: [ :show, :edit, :update, :destroy, :join, :leave, :start_session, :end_session, :chat ]
+  before_action :ensure_owner, only: [ :edit, :update, :destroy, :start_session ]
 
   def index
     case params[:filter]
-    when 'my_stories'
+    when "my_stories"
       @stories = current_user.created_stories.recent
-    when 'joinable'
+    when "joinable"
       @stories = Story.available_to_join.recent
-    when 'in_progress'
-      @stories = Story.joins(:participations).where(participations: { user: current_user }, status: 'in_progress').recent
+    when "in_progress"
+      @stories = Story.joins(:participations).where(participations: { user: current_user }, status: "in_progress").recent
     else # all stories
       @stories = Story.includes(:creator, :participations, :story_session).recent
     end
@@ -29,10 +29,10 @@ class StoriesController < ApplicationController
 
   def create
     @story = current_user.created_stories.build(story_params)
-    
+
     # Set status based on the submit button clicked
-    @story.status = params[:commit] == 'open' ? 'open_for_participants' : 'draft'
-    
+    @story.status = params[:commit] == "open" ? "open_for_participants" : "draft"
+
     if @story.save
       # Automatically create a participation record for the creator
       @story.participations.create!(
@@ -40,11 +40,11 @@ class StoriesController < ApplicationController
         role: :moderator,
         joined_at: Time.current
       )
-      
-      message = @story.open_for_participants? ? 
-        'Story created and opened for participants! Share it so others can join.' :
-        'Story created as draft. You can edit it and open for participants when ready.'
-      
+
+      message = @story.open_for_participants? ?
+        "Story created and opened for participants! Share it so others can join." :
+        "Story created as draft. You can edit it and open for participants when ready."
+
       redirect_to @story, notice: message
     else
       render :new, status: :unprocessable_entity
@@ -56,7 +56,7 @@ class StoriesController < ApplicationController
 
   def update
     if @story.update(story_params)
-      redirect_to @story, notice: 'Story updated successfully!'
+      redirect_to @story, notice: "Story updated successfully!"
     else
       render :edit, status: :unprocessable_entity
     end
@@ -64,7 +64,7 @@ class StoriesController < ApplicationController
 
   def destroy
     @story.destroy
-    redirect_to stories_path, notice: 'Story deleted successfully.'
+    redirect_to stories_path, notice: "Story deleted successfully."
   end
 
   def join
@@ -74,9 +74,9 @@ class StoriesController < ApplicationController
         role: :participant,
         joined_at: Time.current
       )
-      redirect_to @story, notice: 'Successfully joined the story!'
+      redirect_to @story, notice: "Successfully joined the story!"
     else
-      redirect_to @story, alert: 'Unable to join this story.'
+      redirect_to @story, alert: "Unable to join this story."
     end
   end
 
@@ -86,61 +86,61 @@ class StoriesController < ApplicationController
       if participation
         # Store user info before destroying participation (for notification)
         leaving_user = participation.user
-        
+
         participation.destroy!
-        
+
         # Notify story creator about participant leaving
         notify_story_creator_of_leave(leaving_user)
-        
-        redirect_to stories_path, notice: 'You have left the story successfully.'
+
+        redirect_to stories_path, notice: "You have left the story successfully."
       else
-        redirect_to @story, alert: 'You are not participating in this story.'
+        redirect_to @story, alert: "You are not participating in this story."
       end
     else
-      redirect_to @story, alert: 'Unable to leave this story at this time.'
+      redirect_to @story, alert: "Unable to leave this story at this time."
     end
   end
 
   def start_session
     if @story.ready_to_start?
       @story.update!(status: :in_progress)
-      
+
       session = @story.create_story_session!(
         status: :active,
         started_at: Time.current,
         expires_at: @story.session_duration_minutes.minutes.from_now,
-        current_turn: @story.participants.order('participations.joined_at').first
+        current_turn: @story.participants.order("participations.joined_at").first
       )
-      
+
       # Send initial turn notification
       send_initial_turn_notification(session.current_turn)
-      
-      redirect_to chat_story_path(@story), notice: 'Story session started!'
+
+      redirect_to chat_story_path(@story), notice: "Story session started!"
     else
-      redirect_to @story, alert: 'Need at least 2 participants to start the session.'
+      redirect_to @story, alert: "Need at least 2 participants to start the session."
     end
   end
 
   def end_session
     @story_session = @story.story_session
-    
+
     unless @story_session&.active?
-      redirect_to @story, alert: 'No active session to end.'
+      redirect_to @story, alert: "No active session to end."
       return
     end
 
     # Check if user can moderate this story
     unless current_user.can_moderate?(@story)
-      redirect_to @story, alert: 'Only moderators can end the session.'
+      redirect_to @story, alert: "Only moderators can end the session."
       return
     end
 
     if @story_session.end_session!(ended_by: current_user)
       # Create notifications for all other participants
       create_session_ended_notifications
-      redirect_to @story, notice: 'Story session ended successfully!'
+      redirect_to @story, notice: "Story session ended successfully!"
     else
-      redirect_to @story, alert: 'Failed to end the session.'
+      redirect_to @story, alert: "Failed to end the session."
     end
   end
 
@@ -149,7 +149,7 @@ class StoriesController < ApplicationController
     @contributions = @story.story_contributions.includes(:user).ordered
     @new_contribution = StoryContribution.new(story: @story)
     @participants = @story.participants.includes(:participations)
-    
+
     # Check if session has expired
     if @story_session&.expired?
       @story_session.update!(status: :expired)
@@ -165,7 +165,7 @@ class StoriesController < ApplicationController
 
   def ensure_owner
     unless @story.creator == current_user
-      redirect_to @story, alert: 'Only the story creator can perform this action.'
+      redirect_to @story, alert: "Only the story creator can perform this action."
     end
   end
 
@@ -176,38 +176,38 @@ class StoriesController < ApplicationController
   def create_session_ended_notifications
     # Get all participants except the one who ended the session
     other_participants = @story.participants.where.not(id: current_user.id)
-    
+
     other_participants.each do |participant|
       participant.notifications.create!(
         message: "#{current_user.name} ended the story session for \"#{@story.title}\". The story is now complete!",
         notifiable: @story_session,
-        notification_type: 'session_ended'
+        notification_type: "session_ended"
       )
     end
   end
 
   def send_initial_turn_notification(first_participant)
     return unless first_participant
-    
+
     # Create persistent notification
     first_participant.notifications.create!(
       message: "The story session has started! It's your turn to begin \"#{@story.title}\". You have #{@story.turn_time_limit_minutes} minutes.",
       notifiable: @story,
-      notification_type: 'turn_notification'
+      notification_type: "turn_notification"
     )
-    
+
     # Send real-time toast notification
     toast_html = ApplicationController.render(
-      partial: 'shared/toast',
+      partial: "shared/toast",
       locals: {
         toast_id: SecureRandom.hex(8),
         message: "The story session has started! It's your turn to begin the story. You have #{@story.turn_time_limit_minutes} minutes to add your contribution.",
         title: "Story Started! 🚀",
-        type: 'turn',
+        type: "turn",
         duration: 10000 # 10 seconds for session start
       }
     )
-    
+
     Turbo::StreamsChannel.broadcast_append_to(
       "user_#{first_participant.id}_notifications",
       target: "toast_container",
@@ -220,18 +220,18 @@ class StoriesController < ApplicationController
     @story.creator.notifications.create!(
       message: "#{leaving_user.full_name} has left your story \"#{@story.title}\". #{@story.participants_count}/#{@story.max_participants} participants now.",
       notifiable: @story,
-      notification_type: 'user_left'
+      notification_type: "user_left"
     )
-    
+
     # Send real-time toast notification
     broadcast_toast_to_user(
       @story.creator,
       "#{leaving_user.full_name} left \"#{@story.title}\". #{@story.participants_count}/#{@story.max_participants} participants now.",
-      type: 'warning',
-      title: 'Participant Left 👋',
+      type: "warning",
+      title: "Participant Left 👋",
       duration: 5000
     )
-    
+
     # Broadcast real-time updates to refresh the UI
     broadcast_story_updates_after_leave
   end
@@ -239,34 +239,34 @@ class StoriesController < ApplicationController
   def broadcast_story_updates_after_leave
     # Update the action buttons section for all viewers
     actions_html = ApplicationController.render(
-      partial: 'stories/action_buttons',
+      partial: "stories/action_buttons",
       locals: { story: @story, current_user: @story.creator }
     )
-    
+
     Turbo::StreamsChannel.broadcast_replace_to(
       "story_#{@story.id}",
       target: "story_actions",
       html: actions_html
     )
-    
-    # Update the participants section for all viewers  
+
+    # Update the participants section for all viewers
     participants_html = ApplicationController.render(
-      partial: 'stories/participants_section',
+      partial: "stories/participants_section",
       locals: { story: @story }
     )
-    
+
     Turbo::StreamsChannel.broadcast_replace_to(
       "story_#{@story.id}",
-      target: "participants_section", 
+      target: "participants_section",
       html: participants_html
     )
-    
+
     # Update the stats section for all viewers
     stats_html = ApplicationController.render(
-      partial: 'stories/stats_section',
+      partial: "stories/stats_section",
       locals: { story: @story }
     )
-    
+
     Turbo::StreamsChannel.broadcast_replace_to(
       "story_#{@story.id}",
       target: "story_stats",

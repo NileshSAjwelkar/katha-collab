@@ -4,7 +4,7 @@ class ApplicationController < ActionController::Base
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
-  
+
   # Devise parameter sanitization
   before_action :authenticate_user!
   before_action :configure_permitted_parameters, if: :devise_controller?
@@ -12,21 +12,21 @@ class ApplicationController < ActionController::Base
   protected
 
   def configure_permitted_parameters
-    devise_parameter_sanitizer.permit(:sign_up, keys: [:username, :email])
-    devise_parameter_sanitizer.permit(:account_update, keys: [:username, :email])
-    devise_parameter_sanitizer.permit(:sign_in, keys: [:login])
-    
+    devise_parameter_sanitizer.permit(:sign_up, keys: [ :username, :email ])
+    devise_parameter_sanitizer.permit(:account_update, keys: [ :username, :email ])
+    devise_parameter_sanitizer.permit(:sign_in, keys: [ :login ])
+
     # Debug logging
     Rails.logger.debug "Permitted parameters for sign_up: #{devise_parameter_sanitizer.sanitize(:sign_up)}" if params[:user]
   end
 
   # Toast notification broadcasting method - made as class method for model access
-  def self.broadcast_toast_to_user(user, message, type: 'info', title: nil, duration: 5000)
+  def self.broadcast_toast_to_user(user, message, type: "info", title: nil, duration: 5000)
     Rails.logger.info "=== BROADCASTING TOAST to user #{user.id}: #{title} - #{message} ==="
-    
+
     toast_id = SecureRandom.hex(8)
     toast_html = ApplicationController.render(
-      partial: 'shared/toast', 
+      partial: "shared/toast",
       locals: {
         toast_id: toast_id,
         message: message,
@@ -35,22 +35,22 @@ class ApplicationController < ActionController::Base
         duration: duration
       }
     )
-    
+
     Rails.logger.info "=== TOAST HTML GENERATED: #{toast_html.length} characters ==="
-    
+
     Turbo::StreamsChannel.broadcast_append_to(
       "user_#{user.id}_notifications",
       target: "toast_container",
       html: toast_html
     )
-    
+
     Rails.logger.info "=== TOAST BROADCAST COMPLETED ==="
   end
 
   protected
 
   # Instance method that delegates to class method
-  def broadcast_toast_to_user(user, message, type: 'info', title: nil, duration: 5000)
+  def broadcast_toast_to_user(user, message, type: "info", title: nil, duration: 5000)
     self.class.broadcast_toast_to_user(user, message, type: type, title: title, duration: duration)
   end
 end

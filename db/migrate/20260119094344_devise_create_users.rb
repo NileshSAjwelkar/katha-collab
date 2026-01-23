@@ -6,7 +6,7 @@ class DeviseCreateUsers < ActiveRecord::Migration[8.1]
       ## Database authenticatable
       t.string :email,              null: false, default: ""
       t.string :encrypted_password, null: false, default: ""
-      
+
       ## Username field
       t.string :username,           null: false, default: ""
 

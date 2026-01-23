@@ -81,14 +81,14 @@ Rails.application.configure do
 
   # Use environment variable for secret_key_base in production
   # Allow dummy key for asset precompilation during build
-  config.secret_key_base = ENV.fetch('SECRET_KEY_BASE') do
-    ENV.fetch('SECRET_KEY_BASE_DUMMY', 'precompile_placeholder_secret_key_base')
+  config.secret_key_base = ENV.fetch("SECRET_KEY_BASE") do
+    ENV.fetch("SECRET_KEY_BASE_DUMMY", "precompile_placeholder_secret_key_base")
   end
 
   # Railway-specific configurations
-  config.hosts.clear if ENV['RAILWAY_ENVIRONMENT']
+  config.hosts.clear if ENV["RAILWAY_ENVIRONMENT"]
   config.force_ssl = false  # Railway handles SSL termination
-  
+
   # Action Cable configuration for production
   config.action_cable.url = ENV.fetch("ACTION_CABLE_URL", "/cable")
   config.action_cable.allowed_request_origins = [ /http:\/\/.*/, /https:\/\/.*/ ]

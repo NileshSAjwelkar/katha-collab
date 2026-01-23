@@ -2,8 +2,8 @@ class StoryContribution < ApplicationRecord
   belongs_to :story
   belongs_to :user
 
-  validates :content, presence: true, length: { 
-    minimum: 10, 
+  validates :content, presence: true, length: {
+    minimum: 10,
     maximum: 500,
     too_short: "must be at least 10 characters to move the story forward",
     too_long: "must be 500 characters or less to keep turns manageable"
@@ -29,11 +29,11 @@ class StoryContribution < ApplicationRecord
   end
 
   def previous_contribution
-    story.story_contributions.where('position < ?', position).order(:position).last
+    story.story_contributions.where("position < ?", position).order(:position).last
   end
 
   def next_contribution
-    story.story_contributions.where('position > ?', position).order(:position).first
+    story.story_contributions.where("position > ?", position).order(:position).first
   end
 
   private

@@ -43,14 +43,14 @@ class Notification < ApplicationRecord
       partial: "shared/notification_counter",
       locals: { user: user }
     )
-    
+
     broadcast_replace_to(
-      "user_#{user_id}_notifications", 
+      "user_#{user_id}_notifications",
       target: "notification_counter_mobile",
       partial: "shared/notification_counter",
       locals: { user: user }
     )
-    
+
     # Update the notifications list if user is on notifications page
     broadcast_replace_to(
       "user_#{user_id}_notifications",
@@ -58,7 +58,7 @@ class Notification < ApplicationRecord
       partial: "notifications/notifications_list",
       locals: { notifications: user.notifications.includes(:notifiable).order(created_at: :desc).limit(50) }
     )
-    
+
     # Update the mark all read button
     broadcast_replace_to(
       "user_#{user_id}_notifications",

@@ -1,6 +1,6 @@
 class Character < ApplicationRecord
   belongs_to :story
-  belongs_to :creator, class_name: 'User'
+  belongs_to :creator, class_name: "User"
 
   validates :name, presence: true, length: { minimum: 2, maximum: 50 }
   validates :name, uniqueness: { scope: :story_id, message: "already exists in this story" }

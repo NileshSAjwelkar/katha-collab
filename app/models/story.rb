@@ -1,5 +1,5 @@
 class Story < ApplicationRecord
-  belongs_to :creator, class_name: 'User'
+  belongs_to :creator, class_name: "User"
   has_many :participations, dependent: :destroy
   has_many :participants, through: :participations, source: :user
   has_many :story_contributions, dependent: :destroy
@@ -16,12 +16,12 @@ class Story < ApplicationRecord
 
   validates :title, presence: true, length: { minimum: 3, maximum: 100 }
   validates :description, length: { maximum: 500 }
-  validates :max_participants, presence: true, numericality: { 
-    greater_than: 1, 
-    less_than_or_equal_to: 20 
+  validates :max_participants, presence: true, numericality: {
+    greater_than: 1,
+    less_than_or_equal_to: 20
   }
-  validates :session_duration_minutes, presence: true, numericality: { 
-    greater_than: 14, 
+  validates :session_duration_minutes, presence: true, numericality: {
+    greater_than: 14,
     less_than_or_equal_to: 480 # 8 hours max
   }
   validates :turn_time_limit_minutes, presence: true, numericality: {

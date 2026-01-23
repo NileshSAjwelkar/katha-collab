@@ -1,7 +1,7 @@
 class StorySession < ApplicationRecord
   belongs_to :story
-  belongs_to :current_turn, class_name: 'User', optional: true
-  belongs_to :ended_by, class_name: 'User', optional: true
+  belongs_to :current_turn, class_name: "User", optional: true
+  belongs_to :ended_by, class_name: "User", optional: true
 
   enum :status, {
     waiting_to_start: 0,
@@ -28,17 +28,17 @@ class StorySession < ApplicationRecord
   def time_remaining
     return 0 unless started_at && story.session_duration
     elapsed = duration_elapsed
-    [story.session_duration - elapsed, 0].max
+    [ story.session_duration - elapsed, 0 ].max
   end
 
   def expired?
     return false unless started_at
-    
+
     # Check if expires_at field is set and has passed
     if expires_at.present?
       return Time.current > expires_at
     end
-    
+
     # Fall back to session_duration calculation
     story.session_duration_minutes && duration_elapsed >= story.session_duration_minutes
   end
@@ -48,12 +48,12 @@ class StorySession < ApplicationRecord
   end
 
   def next_participant
-    participants = story.participants.order('participations.joined_at')
+    participants = story.participants.order("participations.joined_at")
     return participants.first if current_turn.nil?
-    
+
     current_index = participants.index(current_turn)
     return participants.first if current_index.nil?
-    
+
     next_index = (current_index + 1) % participants.count
     participants[next_index]
   end
@@ -67,15 +67,15 @@ class StorySession < ApplicationRecord
 
   def end_session!(ended_by: nil)
     return false unless active?
-    
+
     self.status = :completed
     self.ended_at = Time.current
     self.ended_by = ended_by if ended_by
     save!
-    
+
     # Update story status to completed
     story.update!(status: :completed)
-    
+
     true
   end
 
