@@ -1,0 +1,13 @@
+<%# Story stats partial for real-time updates %>
+<div class="grid grid-cols-2 gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+  <div class="text-center">
+    <div class="text-2xl font-bold text-gray-900 dark:text-white"><%= story.participants_count %></div>
+    <div class="text-sm text-gray-500">Participants</div>
+  </div>
+  <div class="text-center">
+    <div class="text-2xl font-bold text-gray-900 dark:text-white">
+      <%= story.current_session&.story_turns&.count || 0 %>
+    </div>
+    <div class="text-sm text-gray-500">Story Turns</div>
+  </div>
+</div>

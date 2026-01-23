@@ -21,6 +21,74 @@
       </div>
     </div>
 
+    <!-- Toast Test Section (Development) -->
+    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+      <h3 class="text-sm font-medium text-yellow-800 mb-3">Toast Notification Testing</h3>
+      <div class="flex flex-wrap gap-2">
+        <%= form_with url: test_toast_path(type: 'turn'), method: :post, local: true, class: "inline" do |f| %>
+          <%= f.submit "Turn Toast", class: "px-3 py-1 bg-yellow-500 hover:bg-yellow-600 text-white text-sm rounded cursor-pointer" %>
+        <% end %>
+        <%= form_with url: test_toast_path(type: 'success'), method: :post, local: true, class: "inline" do |f| %>
+          <%= f.submit "Success Toast", class: "px-3 py-1 bg-green-500 hover:bg-green-600 text-white text-sm rounded cursor-pointer" %>
+        <% end %>
+        <%= form_with url: test_toast_path(type: 'error'), method: :post, local: true, class: "inline" do |f| %>
+          <%= f.submit "Error Toast", class: "px-3 py-1 bg-red-500 hover:bg-red-600 text-white text-sm rounded cursor-pointer" %>
+        <% end %>
+        <%= form_with url: test_toast_path(type: 'warning'), method: :post, local: true, class: "inline" do |f| %>
+          <%= f.submit "Warning Toast", class: "px-3 py-1 bg-orange-500 hover:bg-orange-600 text-white text-sm rounded cursor-pointer" %>
+        <% end %>
+        <%= form_with url: test_toast_path(type: 'info'), method: :post, local: true, class: "inline" do |f| %>
+          <%= f.submit "Info Toast", class: "px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white text-sm rounded cursor-pointer" %>
+        <% end %>
+      </div>
+      
+      <!-- Manual JS Test -->
+      <div class="mt-3 pt-3 border-t border-yellow-300">
+        <h4 class="text-sm font-medium text-yellow-800 mb-2">Manual JS Test:</h4>
+        <button onclick="testToast()" class="px-3 py-1 bg-purple-500 hover:bg-purple-600 text-white text-sm rounded cursor-pointer">
+          Test Toast (JS)
+        </button>
+      </div>
+    </div>
+
+    <script>
+      function testToast() {
+        // Create a manual toast element
+        const toastContainer = document.getElementById('toast_container');
+        const toastHtml = `
+          <div class="max-w-sm w-full bg-white border-l-4 border-green-400 rounded-lg shadow-lg transform translate-x-full opacity-0 transition-all duration-300 ease-in-out"
+               data-controller="toast" 
+               data-toast-type-value="success" 
+               data-toast-duration-value="5000">
+            <div class="flex items-start p-4">
+              <div class="flex-shrink-0 mr-3">
+                <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                </svg>
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-semibold text-gray-900">Manual Test Success!</p>
+                <p class="mt-1 text-sm text-gray-600">This is a manually created toast notification.</p>
+              </div>
+              <div class="ml-4 flex-shrink-0">
+                <button type="button" 
+                        data-action="click->toast#close"
+                        class="bg-white rounded-md inline-flex text-gray-400 hover:text-gray-500 focus:outline-none">
+                  <span class="sr-only">Close</span>
+                  <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+        console.log('Manual toast created');
+      }
+    </script>
+
     <!-- Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-200">

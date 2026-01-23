@@ -24,6 +24,9 @@
   </head>
 
   <body class="bg-gray-50">
+    <!-- Toast Container -->
+    <div id="toast_container" class="fixed top-4 right-4 space-y-3 z-50"></div>
+    
     <% if user_signed_in? %>
       <%= turbo_stream_from "user_#{current_user.id}_notifications" %>
       <!-- Admin Layout for Authenticated Users -->

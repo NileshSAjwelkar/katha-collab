@@ -1,0 +1,25 @@
+<%# Action buttons partial for real-time updates %>
+<% if story.creator == current_user %>
+  <%= link_to "Edit Story", edit_story_path(story), class: "px-4 py-2 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200" %>
+<% end %>
+
+<% if story.can_join?(current_user) %>
+  <%= button_to "Join Story", join_story_path(story), method: :post, class: "px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition duration-150 ease-in-out border-none cursor-pointer" %>
+<% elsif story.can_leave?(current_user) %>
+  <%= button_to "Leave Story", leave_story_path(story), method: :delete, 
+        class: "px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition duration-150 ease-in-out border-none cursor-pointer",
+        confirm: "Are you sure you want to leave this story? You won't be able to rejoin once the session starts." %>
+<% elsif story.creator == current_user && story.ready_to_start? %>
+  <%= button_to "Start Session", start_session_story_path(story), method: :post, class: "px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition duration-150 ease-in-out border-none cursor-pointer" %>
+<% elsif story.creator == current_user && story.open_for_participants? %>
+  <div class="flex items-center space-x-3">
+    <button disabled class="px-4 py-2 bg-gray-300 text-gray-500 font-medium rounded-lg cursor-not-allowed opacity-60">
+      Start Session
+    </button>
+    <span class="text-sm text-gray-600">
+      Need <%= 2 - story.participants_count %> more participant<%= 's' if (2 - story.participants_count) != 1 %> to start
+    </span>
+  </div>
+<% elsif story.current_session&.active? && current_user.participations.find_by(story: story) %>
+  <%= link_to "Join Chat", chat_story_path(story), class: "px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white font-medium rounded-lg transition duration-150 ease-in-out" %>
+<% end %>

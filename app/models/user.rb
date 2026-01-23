@@ -33,6 +33,10 @@ class User < ApplicationRecord
     username
   end
   
+  def full_name
+    username || email.split('@').first
+  end
+  
   # Story-related associations
   has_many :created_stories, class_name: 'Story', foreign_key: 'creator_id', dependent: :destroy
   has_many :participations, dependent: :destroy

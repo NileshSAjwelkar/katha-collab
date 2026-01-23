@@ -1,6 +1,6 @@
 class StoriesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_story, only: [:show, :edit, :update, :destroy, :join, :start_session, :end_session, :chat]
+  before_action :set_story, only: [:show, :edit, :update, :destroy, :join, :leave, :start_session, :end_session, :chat]
   before_action :ensure_owner, only: [:edit, :update, :destroy, :start_session]
 
   def index
@@ -80,6 +80,27 @@ class StoriesController < ApplicationController
     end
   end
 
+  def leave
+    if @story.can_leave?(current_user)
+      participation = current_user.participations.find_by(story: @story)
+      if participation
+        # Store user info before destroying participation (for notification)
+        leaving_user = participation.user
+        
+        participation.destroy!
+        
+        # Notify story creator about participant leaving
+        notify_story_creator_of_leave(leaving_user)
+        
+        redirect_to stories_path, notice: 'You have left the story successfully.'
+      else
+        redirect_to @story, alert: 'You are not participating in this story.'
+      end
+    else
+      redirect_to @story, alert: 'Unable to leave this story at this time.'
+    end
+  end
+
   def start_session
     if @story.ready_to_start?
       @story.update!(status: :in_progress)
@@ -90,6 +111,9 @@ class StoriesController < ApplicationController
         expires_at: @story.session_duration_minutes.minutes.from_now,
         current_turn: @story.participants.order('participations.joined_at').first
       )
+      
+      # Send initial turn notification
+      send_initial_turn_notification(session.current_turn)
       
       redirect_to chat_story_path(@story), notice: 'Story session started!'
     else
@@ -160,5 +184,93 @@ class StoriesController < ApplicationController
         notification_type: 'session_ended'
       )
     end
+  end
+
+  def send_initial_turn_notification(first_participant)
+    return unless first_participant
+    
+    # Create persistent notification
+    first_participant.notifications.create!(
+      message: "The story session has started! It's your turn to begin \"#{@story.title}\". You have #{@story.turn_time_limit_minutes} minutes.",
+      notifiable: @story,
+      notification_type: 'turn_notification'
+    )
+    
+    # Send real-time toast notification
+    toast_html = ApplicationController.render(
+      partial: 'shared/toast',
+      locals: {
+        toast_id: SecureRandom.hex(8),
+        message: "The story session has started! It's your turn to begin the story. You have #{@story.turn_time_limit_minutes} minutes to add your contribution.",
+        title: "Story Started! 🚀",
+        type: 'turn',
+        duration: 10000 # 10 seconds for session start
+      }
+    )
+    
+    Turbo::StreamsChannel.broadcast_append_to(
+      "user_#{first_participant.id}_notifications",
+      target: "toast_container",
+      html: toast_html
+    )
+  end
+
+  def notify_story_creator_of_leave(leaving_user)
+    # Create notification for the story creator
+    @story.creator.notifications.create!(
+      message: "#{leaving_user.full_name} has left your story \"#{@story.title}\". #{@story.participants_count}/#{@story.max_participants} participants now.",
+      notifiable: @story,
+      notification_type: 'user_left'
+    )
+    
+    # Send real-time toast notification
+    broadcast_toast_to_user(
+      @story.creator,
+      "#{leaving_user.full_name} left \"#{@story.title}\". #{@story.participants_count}/#{@story.max_participants} participants now.",
+      type: 'warning',
+      title: 'Participant Left 👋',
+      duration: 5000
+    )
+    
+    # Broadcast real-time updates to refresh the UI
+    broadcast_story_updates_after_leave
+  end
+
+  def broadcast_story_updates_after_leave
+    # Update the action buttons section for all viewers
+    actions_html = ApplicationController.render(
+      partial: 'stories/action_buttons',
+      locals: { story: @story, current_user: @story.creator }
+    )
+    
+    Turbo::StreamsChannel.broadcast_replace_to(
+      "story_#{@story.id}",
+      target: "story_actions",
+      html: actions_html
+    )
+    
+    # Update the participants section for all viewers  
+    participants_html = ApplicationController.render(
+      partial: 'stories/participants_section',
+      locals: { story: @story }
+    )
+    
+    Turbo::StreamsChannel.broadcast_replace_to(
+      "story_#{@story.id}",
+      target: "participants_section", 
+      html: participants_html
+    )
+    
+    # Update the stats section for all viewers
+    stats_html = ApplicationController.render(
+      partial: 'stories/stats_section',
+      locals: { story: @story }
+    )
+    
+    Turbo::StreamsChannel.broadcast_replace_to(
+      "story_#{@story.id}",
+      target: "story_stats",
+      html: stats_html
+    )
   end
 end

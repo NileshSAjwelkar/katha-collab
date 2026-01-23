@@ -15,6 +15,9 @@ class StoryContributionsController < ApplicationController
       # Advance to next participant's turn
       @story.story_session&.advance_turn!
       
+      # Send turn notification to the next participant
+      send_turn_notification
+      
       redirect_to chat_story_path(@story), notice: 'Your contribution has been added!'
     else
       @story_session = @story.story_session
@@ -70,5 +73,37 @@ class StoryContributionsController < ApplicationController
         notification_type: 'story_contribution'
       )
     end
+  end
+
+  def send_turn_notification
+    return unless @story.story_session&.active?
+    
+    next_participant = @story.story_session.current_turn
+    return unless next_participant
+    
+    # Create both a persistent notification and a toast
+    next_participant.notifications.create!(
+      message: "It's your turn to add to \"#{@story.title}\"! You have #{@story.turn_time_limit_minutes} minutes to contribute.",
+      notifiable: @story,
+      notification_type: 'turn_notification'
+    )
+    
+    # Send real-time toast notification
+    toast_html = ApplicationController.render(
+      partial: 'shared/toast',
+      locals: {
+        toast_id: SecureRandom.hex(8),
+        message: "It's your turn! You have #{@story.turn_time_limit_minutes} minutes to add to \"#{@story.title}\".",
+        title: "Your Turn! 🎯",
+        type: 'turn',
+        duration: 8000 # 8 seconds for turn notifications
+      }
+    )
+    
+    Turbo::StreamsChannel.broadcast_append_to(
+      "user_#{next_participant.id}_notifications",
+      target: "toast_container",
+      html: toast_html
+    )
   end
 end

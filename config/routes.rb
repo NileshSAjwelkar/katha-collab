@@ -2,9 +2,13 @@ Rails.application.routes.draw do
   devise_for :users
   root "home#index"
   
+  # Test route for toast notifications
+  post '/test_toast', to: 'home#test_toast', as: :test_toast
+  
   resources :stories do
     member do
       post :join
+      delete :leave
       post :start_session
       post :end_session
       get :chat
@@ -20,6 +24,7 @@ Rails.application.routes.draw do
     end
     collection do
       patch :mark_all_as_read
+      post :test_toast
     end
   end
   

@@ -27,4 +27,15 @@ module ApplicationHelper
       'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
     end
   end
+
+  def toast_notification(message, type: 'info', title: nil, duration: 5000)
+    toast_id = SecureRandom.hex(8)
+    render partial: 'shared/toast', locals: {
+      toast_id: toast_id,
+      message: message,
+      title: title,
+      type: type,
+      duration: duration
+    }
+  end
 end

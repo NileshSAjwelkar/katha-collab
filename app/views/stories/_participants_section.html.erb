@@ -1,0 +1,45 @@
+<%# Participants section partial for real-time updates %>
+<div class="border-t pt-6">
+  <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Participants</h3>
+  
+  <% if story.creator %>
+    <div class="mb-4 p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg border-l-4 border-blue-500">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-medium">
+          <%= story.creator.full_name.first %>
+        </div>
+        <div>
+          <p class="font-medium text-gray-900 dark:text-white"><%= story.creator.full_name %></p>
+          <p class="text-sm text-blue-600 dark:text-blue-400 font-medium">Creator & Moderator</p>
+        </div>
+      </div>
+    </div>
+  <% end %>
+  
+  <% if story.participants.any? %>
+    <div class="space-y-3">
+      <% story.participants.each do |participant| %>
+        <div class="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+          <div class="w-8 h-8 bg-gray-600 text-white rounded-full flex items-center justify-center text-sm font-medium">
+            <%= participant.full_name.first %>
+          </div>
+          <div>
+            <p class="font-medium text-gray-900 dark:text-white"><%= participant.full_name %></p>
+            <p class="text-sm text-gray-500">Participant</p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-gray-500 italic">No participants yet</p>
+  <% end %>
+  
+  <% if story.open_for_participants? %>
+    <div class="mt-4 p-3 bg-green-50 dark:bg-green-900/30 rounded-lg border-l-4 border-green-500">
+      <p class="text-sm text-green-700 dark:text-green-300">
+        <span class="font-medium">Open for participants!</span>
+        Share this story with others to join the collaborative writing session.
+      </p>
+    </div>
+  <% end %>
+</div>

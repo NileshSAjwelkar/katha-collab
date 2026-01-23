@@ -79,6 +79,17 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
+  # Use environment variable for secret_key_base in production (for Railway deployment)
+  config.secret_key_base = ENV['SECRET_KEY_BASE']
+
+  # Railway-specific configurations
+  config.hosts.clear if ENV['RAILWAY_ENVIRONMENT']
+  config.force_ssl = false  # Railway handles SSL termination
+  
+  # Action Cable configuration for production
+  config.action_cable.url = ENV.fetch("ACTION_CABLE_URL", "/cable")
+  config.action_cable.allowed_request_origins = [ /http:\/\/.*/, /https:\/\/.*/ ]
+
   # Enable DNS rebinding protection and other `Host` header attacks.
   # config.hosts = [
   #   "example.com",     # Allow requests from example.com

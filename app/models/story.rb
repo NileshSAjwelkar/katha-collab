@@ -39,6 +39,15 @@ class Story < ApplicationRecord
     true
   end
 
+  def can_leave?(user)
+    return false unless user
+    return false if creator == user # Creator can't leave their own story
+    return false unless participants.include?(user)
+    return false if current_session&.active? # Can't leave once session starts
+    return false unless open_for_participants? # Can only leave before session starts
+    true
+  end
+
   def user_participating?(user)
     return false unless user
     participants.include?(user) || creator == user
