@@ -4,10 +4,12 @@ source "https://rubygems.org"
 gem "rails", "~> 8.1.2"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
-# Use sqlite3 as the database for Active Record
-gem "sqlite3", ">= 1.4"
-# Use PostgreSQL for production deployment
-gem "pg", "~> 1.1", group: :production
+
+# Database gems grouped by environment
+# Use sqlite3 for development and test
+gem "sqlite3", ">= 1.4", group: [:development, :test]
+# Use PostgreSQL for production and other environments
+gem "pg", "~> 1.1", group: [:production, :staging]
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]

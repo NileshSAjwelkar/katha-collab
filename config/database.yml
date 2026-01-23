@@ -1,64 +1,56 @@
-# SQLite. Versions 3.8.0 and up are supported.
-#   gem install sqlite3
-#
-#   Ensure the SQLite 3 gem is defined in your Gemfile
-#   gem "sqlite3"
-#
-default: &default
+# Database configuration for different environments
+# Development and test use SQLite, production and other environments use PostgreSQL
+
+# SQLite configuration for development and test
+sqlite: &sqlite
   adapter: sqlite3
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   timeout: 5000
 
+# PostgreSQL configuration for production and other environments  
+postgresql: &postgresql
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
 development:
-  <<: *default
+  <<: *sqlite
   database: storage/development.sqlite3
 
-# Warning: The database defined as "test" will be erased and
-# re-generated from your development database when you run "rake".
-# Do not set this db to the same as development or production.
 test:
-  <<: *default
+  <<: *sqlite
   database: storage/test.sqlite3
 
-# As with config/credentials.yml, you never want to store sensitive information,
-# like your database password, in your source code. If your source code is
-# ever seen by anyone, they now have access to your database.
-#
-# Instead, provide the password or a full connection URL as an environment
-# variable when you boot the app. For example:
-#
-#   DATABASE_URL="sqlite3:storage/production.sqlite3"
-#
-# If the connection URL is provided in the special DATABASE_URL environment
-# variable, Rails will automatically merge its configuration values on top of
-# the values provided in this file. Alternatively, you can specify a connection
-# URL environment variable explicitly:
-#
-#   production:
-#     url: <%= ENV["MY_APP_DATABASE_URL"] %>
-#
-# Connection URLs for non-primary databases can also be configured using
-# environment variables. The variable name is formed by concatenating the
-# connection name with `_DATABASE_URL`. For example:
-#
-#   CACHE_DATABASE_URL="sqlite3:storage/production_cache.sqlite3"
-#
-# Read https://guides.rubyonrails.org/configuring.html\#configuring-a-database
-# for a full overview on how database connection configuration can be specified.
-#
-production:
-  primary: &primary_production
+staging:
+  primary: &primary_staging
+    <<: *postgresql
     url: <%= ENV["DATABASE_URL"] %>
-    pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   cache:
-    <<: *primary_production
-    database: <%= ENV["CACHE_DATABASE_URL"] || "storage/production_cache.sqlite3" %>
+    <<: *primary_staging
+    database: <%= ENV["CACHE_DATABASE_URL"] %>
     migrations_paths: db/cache_migrate
   queue:
+    <<: *primary_staging
+    database: <%= ENV["QUEUE_DATABASE_URL"] %>
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_staging
+    database: <%= ENV["CABLE_DATABASE_URL"] %>
+    migrations_paths: db/cable_migrate
+
+production:
+  primary: &primary_production
+    <<: *postgresql
+    url: <%= ENV["DATABASE_URL"] %>
+  cache:
     <<: *primary_production
-    database: <%= ENV["QUEUE_DATABASE_URL"] || "storage/production_queue.sqlite3" %>
+    database: <%= ENV["CACHE_DATABASE_URL"] %>
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production  
+    database: <%= ENV["QUEUE_DATABASE_URL"] %>
     migrations_paths: db/queue_migrate
   cable:
     <<: *primary_production
-    database: <%= ENV["CABLE_DATABASE_URL"] || "storage/production_cable.sqlite3" %>
+    database: <%= ENV["CABLE_DATABASE_URL"] %>
     migrations_paths: db/cable_migrate
