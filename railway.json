@@ -1,0 +1,12 @@
+{
+  "$schema": "https://railway.app/railway.schema.json",
+  "build": {
+    "builder": "NIXPACKS",
+    "buildCommand": "bundle install && SECRET_KEY_BASE_DUMMY=dummy_key_for_build bundle exec rails assets:precompile"
+  },
+  "deploy": {
+    "startCommand": "bundle exec rails server -p $PORT",
+    "healthcheckPath": "/up",
+    "healthcheckTimeout": 300
+  }
+}

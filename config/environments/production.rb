@@ -79,8 +79,11 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Use environment variable for secret_key_base in production (for Railway deployment)
-  config.secret_key_base = ENV['SECRET_KEY_BASE']
+  # Use environment variable for secret_key_base in production
+  # Allow dummy key for asset precompilation during build
+  config.secret_key_base = ENV.fetch('SECRET_KEY_BASE') do
+    ENV.fetch('SECRET_KEY_BASE_DUMMY', 'precompile_placeholder_secret_key_base')
+  end
 
   # Railway-specific configurations
   config.hosts.clear if ENV['RAILWAY_ENVIRONMENT']
