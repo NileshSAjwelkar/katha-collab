@@ -69,11 +69,21 @@ class StoriesController < ApplicationController
 
   def join
     if @story.can_join?(current_user)
-      @story.participations.create!(
+      participation = @story.participations.create!(
         user: current_user,
         role: :participant,
         joined_at: Time.current
       )
+      
+      # Send success toast to the joining user
+      broadcast_toast_to_user(
+        current_user,
+        "You successfully joined \"#{@story.title}\"! Welcome to the story.",
+        type: "success",
+        title: "Welcome! 🎉",
+        duration: 5000
+      )
+      
       redirect_to @story, notice: "Successfully joined the story!"
     else
       redirect_to @story, alert: "Unable to join this story."
@@ -335,7 +345,7 @@ class StoriesController < ApplicationController
       notification_type: "user_left"
     )
 
-    # Send real-time toast notification
+    # Send real-time toast notification to story creator
     broadcast_toast_to_user(
       @story.creator,
       "#{leaving_user.full_name} left \"#{@story.title}\". #{@story.participants_count}/#{@story.max_participants} participants now.",
@@ -343,6 +353,18 @@ class StoriesController < ApplicationController
       title: "Participant Left 👋",
       duration: 5000
     )
+
+    # Send toast notifications to all remaining participants (excluding creator)
+    remaining_participants = @story.participants.where.not(id: @story.creator.id)
+    remaining_participants.each do |participant|
+      broadcast_toast_to_user(
+        participant,
+        "#{leaving_user.full_name} left the story \"#{@story.title}\".",
+        type: "info",
+        title: "Member Left 👋",
+        duration: 4000
+      )
+    end
 
     # Broadcast real-time updates to refresh the UI
     broadcast_story_updates_after_leave

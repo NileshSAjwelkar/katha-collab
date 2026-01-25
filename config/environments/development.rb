@@ -79,6 +79,7 @@ Rails.application.configure do
   # OR more strict:
   config.hosts << /.*\.ngrok\.io/
   config.hosts << "localhost:3000"
+  config.hosts << "localhost:3001"
   config.hosts << "7a6cb6f78513.ngrok-free.app"
   config.force_ssl = false
 end

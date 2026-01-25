@@ -4,6 +4,9 @@ Rails.application.routes.draw do
   # Regular user authentication
   devise_for :users
   
+  # Mount Action Cable for real-time features
+  mount ActionCable.server => '/cable'
+  
   root "home#index"
 
   # Test route for toast notifications

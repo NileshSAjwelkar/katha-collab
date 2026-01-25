@@ -41,7 +41,7 @@ class Participation < ApplicationRecord
       notification_type: "user_joined"
     )
 
-    # Send real-time toast notification
+    # Send real-time toast notification to story creator
     ApplicationController.broadcast_toast_to_user(
       story.creator,
       "#{user.username} joined \"#{story.title}\". #{story.participants_count}/#{story.max_participants} participants.",
@@ -49,6 +49,21 @@ class Participation < ApplicationRecord
       title: "New Participant! 👥",
       duration: 6000
     )
+
+    # Send toast notifications to all existing participants (excluding the new joiner and creator)
+    existing_participants = story.participants.where.not(id: [user.id, story.creator.id])
+    existing_participants.each do |participant|
+      ApplicationController.broadcast_toast_to_user(
+        participant,
+        "#{user.username} joined the story \"#{story.title}\".",
+        type: "info",
+        title: "New Member! 👋",
+        duration: 4000
+      )
+    end
+
+    # Send toast notification to all story viewers (people currently on the story page)
+    broadcast_join_notification_to_story_viewers
 
     # Broadcast real-time updates to the story page
     broadcast_story_updates
@@ -110,6 +125,9 @@ class Participation < ApplicationRecord
     # Note: We need to reload the story to get updated participant count
     story.reload
 
+    # Send toast notification to story viewers
+    broadcast_leave_notification_to_story_viewers(user)
+
     # Broadcast user-specific updates to all potential viewers
     broadcast_to_story_viewers
 
@@ -159,6 +177,49 @@ class Participation < ApplicationRecord
         html: actions_html
       )
     end
+  end
+
+  def broadcast_join_notification_to_story_viewers
+    # Send toast notification to everyone currently viewing the story page
+    # This uses the story-specific channel that viewers subscribe to when on the story show page
+    toast_html = ApplicationController.render(
+      partial: "shared/toast",
+      locals: {
+        toast_id: SecureRandom.hex(8),
+        message: "#{user.username} joined the story! #{story.participants_count}/#{story.max_participants} participants now.",
+        title: "Story Updated! ✨",
+        type: "info",
+        duration: 4000
+      }
+    )
+
+    # Broadcast to the general story channel (viewers of story page will see this)
+    Turbo::StreamsChannel.broadcast_append_to(
+      "story_#{story.id}",
+      target: "toast_container",
+      html: toast_html
+    )
+  end
+
+  def broadcast_leave_notification_to_story_viewers(leaving_user)
+    # Send toast notification to everyone currently viewing the story page
+    toast_html = ApplicationController.render(
+      partial: "shared/toast",
+      locals: {
+        toast_id: SecureRandom.hex(8),
+        message: "#{leaving_user.full_name} left the story. #{story.participants_count}/#{story.max_participants} participants now.",
+        title: "Story Updated! 👋",
+        type: "info",
+        duration: 4000
+      }
+    )
+
+    # Broadcast to the general story channel
+    Turbo::StreamsChannel.broadcast_append_to(
+      "story_#{story.id}",
+      target: "toast_container",
+      html: toast_html
+    )
   end
 
   def broadcast_story_index_update
