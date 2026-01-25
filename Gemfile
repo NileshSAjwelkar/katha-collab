@@ -26,6 +26,9 @@ gem "jbuilder"
 # Authentication with Devise [https://github.com/heartcombo/devise]
 gem "devise"
 
+# ActiveAdmin for admin interface [https://github.com/activeadmin/activeadmin]
+gem "activeadmin"
+
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
 

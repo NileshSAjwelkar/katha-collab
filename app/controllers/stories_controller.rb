@@ -115,6 +115,15 @@ class StoriesController < ApplicationController
       # Send notifications to all participants about session start
       notify_all_participants_session_started(session)
 
+      # Also notify the session starter
+      broadcast_toast_to_user(
+        current_user,
+        "Story session started successfully! All participants have been notified.",
+        type: "success",
+        title: "Session Started! 🚀",
+        duration: 6000
+      )
+
       redirect_to chat_story_path(@story), notice: "Story session started!"
     else
       redirect_to @story, alert: "Need at least 2 participants to start the session."
@@ -243,7 +252,16 @@ class StoriesController < ApplicationController
   end
 
   def broadcast_session_start_notification(participant, session)
-    # Create toast with redirect capability
+    # First send a standard toast notification to ensure it works
+    broadcast_toast_to_user(
+      participant,
+      "#{current_user.name} started the story session for \"#{@story.title}\"! Click to join the live session.",
+      type: "turn",
+      title: "Session Started! 🚀",
+      duration: 12000
+    )
+
+    # Also create enhanced toast with redirect capability
     toast_html = ApplicationController.render(
       partial: "shared/session_start_toast",
       locals: {
@@ -264,6 +282,15 @@ class StoriesController < ApplicationController
   end
 
   def broadcast_first_turn_notification(first_participant, session)
+    # Send standard toast notification for first turn
+    broadcast_toast_to_user(
+      first_participant,
+      "The story session has started and it's YOUR TURN! You have #{@story.turn_time_limit_minutes} minutes to begin.",
+      type: "turn",
+      title: "Your Turn to Start! 🎯",
+      duration: 15000
+    )
+
     # Enhanced notification for the first turn participant
     toast_html = ApplicationController.render(
       partial: "shared/session_start_toast",
