@@ -1,6 +1,17 @@
 <% content_for :page_title, "Begin Your Journey" %>
 
-<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
+<div class="mi        <div>
+          <%= f.submit "Create Account", 
+                class: "w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-all duration-200 shadow-sm hover:shadow-md" %>
+        </div>
+      <% end %>
+
+      <div class="text-center mt-6">
+        <%= link_to "Already have an account? Sign in", new_session_path(resource_name), class: "text-purple-600 hover:text-purple-500 font-medium text-sm transition-colors duration-200" %>
+      </div>
+    </div>
+  </div>
+</div>lex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
   <div class="max-w-md w-full space-y-8">
     <div>
       <div class="flex justify-center">
@@ -24,34 +35,72 @@
 
         <div class="space-y-4">
           <div>
-            <%= f.label :username, "Your Name", class: "block text-sm font-medium text-gray-700 mb-1" %>
-            <%= f.text_field :username, autofocus: true, autocomplete: "username",
-                  class: "appearance-none relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-400 text-gray-900 rounded-lg focus:outline-none focus:ring-purple-500 focus:border-purple-500 focus:z-10 sm:text-sm",
-                  placeholder: "Enter your name" %>
+            <%= f.label :username, "Your Name", class: "block text-sm font-medium text-gray-700 mb-2" %>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+              </div>
+              <%= f.text_field :username, autofocus: true, autocomplete: "username",
+                    class: "auth-form-input auth-transition appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-400 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm",
+                    placeholder: "Enter your name" %>
+            </div>
           </div>
 
           <div>
-            <%= f.label :email, class: "block text-sm font-medium text-gray-700 mb-1" %>
-            <%= f.email_field :email, autocomplete: "email",
-                  class: "appearance-none relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-400 text-gray-900 rounded-lg focus:outline-none focus:ring-purple-500 focus:border-purple-500 focus:z-10 sm:text-sm",
-                  placeholder: "your@email.com" %>
+            <%= f.label :email, class: "block text-sm font-medium text-gray-700 mb-2" %>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
+                </svg>
+              </div>
+              <%= f.email_field :email, autocomplete: "email",
+                    class: "auth-form-input auth-transition appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-400 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm",
+                    placeholder: "your@email.com" %>
+            </div>
           </div>
 
           <div>
-            <%= f.label :password, class: "block text-sm font-medium text-gray-700 mb-1" %>
-            <%= f.password_field :password, autocomplete: "new-password",
-                  class: "appearance-none relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-400 text-gray-900 rounded-lg focus:outline-none focus:ring-purple-500 focus:border-purple-500 focus:z-10 sm:text-sm",
-                  placeholder: "••••••••" %>
+            <%= f.label :password, class: "block text-sm font-medium text-gray-700 mb-2" %>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+              </div>
+              <%= f.password_field :password, autocomplete: "new-password",
+                    class: "auth-form-input auth-transition appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-400 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm",
+                    placeholder: "••••••••" %>
+            </div>
+            <% if @minimum_password_length %>
+              <p class="mt-1 text-xs text-gray-500">Minimum <%= @minimum_password_length %> characters</p>
+            <% end %>
+          </div>
+
+          <div>
+            <%= f.label :password_confirmation, "Confirm Password", class: "block text-sm font-medium text-gray-700 mb-2" %>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+              </div>
+              <%= f.password_field :password_confirmation, autocomplete: "new-password",
+                    class: "auth-form-input auth-transition appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-400 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm",
+                    placeholder: "••••••••" %>
+            </div>
           </div>
         </div>
         <div>
           <%= f.submit "Create Account", 
-                class: "w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200" %>
+                class: "auth-form-button auth-transition w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 shadow-sm hover:shadow-md" %>
         </div>
       <% end %>
 
-      <div class="text-center">
-        <%= link_to "Already have an account? Sign in", new_session_path(resource_name), class: "text-purple-600 hover:text-purple-500 font-medium" %>
+      <div class="text-center mt-6">
+        <%= link_to "Already have an account? Sign in", new_session_path(resource_name), class: "text-purple-600 hover:text-purple-500 font-medium text-sm transition-colors duration-200" %>
       </div>
     </div>
   </div>

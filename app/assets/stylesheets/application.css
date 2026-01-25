@@ -8,3 +8,40 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
+/* Custom enhancements for authentication forms */
+.auth-form-input:focus {
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+}
+
+.auth-form-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-form-button:hover {
+  transform: translateY(-1px);
+}
+
+.auth-form-button:active {
+  transform: translateY(0);
+}
+
+/* Enhanced focus states for accessibility */
+.auth-form-input:focus,
+.auth-form-button:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+/* Smooth transitions for all interactive elements */
+.auth-transition {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Loading state for buttons */
+.auth-form-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
