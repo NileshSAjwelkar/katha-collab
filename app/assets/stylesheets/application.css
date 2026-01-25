@@ -1,15 +1,22 @@
 /*
- * This is a manifest file that'll be compiled into application.css.
+ * This is a manifest file that'll be compiled into application.css with Sprockets.
+ * Directives tell Sprockets which files to require in the compiled output.
  *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
+ *= require_tree .
+ *= require_self
  */
 
 /* Custom enhancements for authentication forms */
+.form-container {
+  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.form-content {
+  position: relative;
+  z-index: 1;
+}
 .auth-form-input:focus {
   box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
 }

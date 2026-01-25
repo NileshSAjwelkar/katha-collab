@@ -91,4 +91,13 @@ class User < ApplicationRecord
     participation = participations.find_by(story: story)
     participation&.can_moderate?
   end
+
+  # Ransack configuration for ActiveAdmin search functionality
+  def self.ransackable_attributes(auth_object = nil)
+    ["created_at", "email", "id", "id_value", "updated_at", "username"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["created_stories", "participations", "participating_stories", "story_contributions", "notifications"]
+  end
 end

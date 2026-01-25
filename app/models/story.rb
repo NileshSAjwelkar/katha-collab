@@ -72,4 +72,15 @@ class Story < ApplicationRecord
   def available_spots
     max_participants - participants_count
   end
+
+  # Ransack configuration for ActiveAdmin search functionality
+  def self.ransackable_attributes(auth_object = nil)
+    ["created_at", "description", "genre", "id", "id_value", "max_participants", 
+     "opening_line", "session_duration_minutes", "status", "theme", "title", 
+     "turn_time_limit_minutes", "updated_at"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["creator", "participants", "participations", "story_contributions", "characters", "story_session"]
+  end
 end

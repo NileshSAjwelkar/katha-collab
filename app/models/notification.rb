@@ -67,4 +67,13 @@ class Notification < ApplicationRecord
       locals: { notifications: user.notifications.includes(:notifiable).order(created_at: :desc).limit(50) }
     )
   end
+
+  # Ransack configuration for ActiveAdmin search functionality
+  def self.ransackable_attributes(auth_object = nil)
+    ["created_at", "id", "id_value", "message", "notification_type", "notifiable_type", "notifiable_id", "read_at", "title", "updated_at"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["user"]
+  end
 end

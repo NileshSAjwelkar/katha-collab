@@ -2,8 +2,8 @@ source "https://rubygems.org"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.2"
-# The modern asset pipeline for Rails [https://github.com/rails/propshaft]
-gem "propshaft"
+# Use Sprockets asset pipeline for ActiveAdmin compatibility
+gem "sprockets-rails"
 
 # Database gems grouped by environment
 # Use sqlite3 for development and test
@@ -27,7 +27,9 @@ gem "jbuilder"
 gem "devise"
 
 # ActiveAdmin for admin interface [https://github.com/activeadmin/activeadmin]
-gem "activeadmin"
+gem "activeadmin", "~> 3.4.0"
+# Required for ActiveAdmin's SCSS compilation with Rails 8.1 + Propshaft
+gem "sassc-rails"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"

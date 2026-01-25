@@ -174,4 +174,13 @@ class Participation < ApplicationRecord
       html: story_card_html
     )
   end
+
+  # Ransack configuration for search functionality
+  def self.ransackable_attributes(auth_object = nil)
+    %w[role joined_at created_at updated_at]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    %w[story user]
+  end
 end

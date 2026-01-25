@@ -42,4 +42,13 @@ class StoryContribution < ApplicationRecord
     return if position.present?
     self.position = (story.story_contributions.maximum(:position) || 0) + 1
   end
+
+  # Ransack configuration for ActiveAdmin search functionality
+  def self.ransackable_attributes(auth_object = nil)
+    ["content", "created_at", "id", "id_value", "position", "updated_at", "word_count"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["story", "user"]
+  end
 end

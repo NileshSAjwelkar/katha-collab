@@ -1,64 +1,62 @@
 ActiveAdmin.register User do
-  # Permitted parameters for create and update
-  permit_params :email, :username, :password, :password_confirmation
-
+  
+  # Permitted parameters - exclude sensitive fields
+  permit_params :email, :username
+  
   # Index page configuration
   index do
     selectable_column
     id_column
-    column :username
     column :email
-    column "Stories Created", :created_stories_count do |user|
+    column :username
+    column :created_at
+    column "Created Stories" do |user|
       user.created_stories.count
     end
-    column "Stories Participated", :participating_stories_count do |user|
-      user.participating_stories.count
+    column "Contributions" do |user|
+      user.story_contributions.count
     end
-    column "Total Contributions" do |user|
-      user.total_contributions
-    end
-    column :created_at
-    column :last_sign_in_at
     actions
   end
-
+  
   # Show page configuration
   show do
     attributes_table do
       row :id
-      row :username
       row :email
+      row :username
       row :created_at
       row :updated_at
-      row :last_sign_in_at
-      row :sign_in_count
-      row "Stories Created" do |user|
-        user.created_stories.count
-      end
-      row "Stories Participated" do |user|
-        user.participating_stories.count
-      end
-      row "Total Contributions" do |user|
-        user.total_contributions
+    end
+    
+    panel "Created Stories (#{resource.created_stories.count})" do
+      table_for resource.created_stories do
+        column :title
+        column :description do |story|
+          truncate(story.description, length: 100)
+        end
+        column :created_at
+        column "Contributors" do |story|
+          story.story_contributions.count
+        end
       end
     end
-
-    panel "Created Stories" do
-      table_for user.created_stories.includes(:participants).limit(10) do
-        column :title do |story|
-          link_to story.title, admin_story_path(story)
-        end
+    
+    panel "Participating Stories (#{resource.participating_stories.count})" do
+      table_for resource.participating_stories do
+        column :title
+        column :theme
         column :status
-        column "Participants" do |story|
-          story.participants.count
+        column :creator do |story|
+          link_to story.creator.email, admin_user_path(story.creator)
         end
         column :created_at
       end
     end
-
-    panel "Recent Contributions" do
-      table_for user.story_contributions.includes(:story).limit(10) do
-        column "Story" do |contribution|
+    
+    panel "Story Contributions (#{resource.story_contributions.count})" do
+      table_for resource.story_contributions do
+        column :story do |contribution|
           link_to contribution.story.title, admin_story_path(contribution.story)
         end
         column :content do |contribution|
@@ -67,22 +65,31 @@ ActiveAdmin.register User do
         column :created_at
       end
     end
+    
+    panel "Notifications (#{resource.notifications.count})" do
+      table_for resource.notifications do
+        column :title
+        column :message do |notification|
+          truncate(notification.message, length: 100)
+        end
+        column :read_at
+        column :created_at
+      end
+    end
   end
-
+  
   # Form configuration
   form do |f|
     f.inputs "User Details" do
-      f.input :username
       f.input :email
-      f.input :password
-      f.input :password_confirmation
+      f.input :username
     end
     f.actions
   end
-
+  
   # Filters
-  filter :username
   filter :email
+  filter :username
   filter :created_at
-  filter :last_sign_in_at
+  
 end

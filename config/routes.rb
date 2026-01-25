@@ -1,7 +1,9 @@
 Rails.application.routes.draw do
-  devise_for :admin_users, ActiveAdmin::Devise.config.merge(authentication_keys: [:email])
+  devise_for :admin_users, ActiveAdmin::Devise.config
   ActiveAdmin.routes(self)
+  # Regular user authentication
   devise_for :users
+  
   root "home#index"
 
   # Test route for toast notifications
@@ -12,7 +14,8 @@ Rails.application.routes.draw do
       post :join
       delete :leave
       post :start_session
-      post :end_session
+      get :end_session  # GET route for confirmation page
+      post :end_session # POST route for actual action
       get :chat
     end
 

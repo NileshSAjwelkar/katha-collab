@@ -144,6 +144,13 @@ class StoriesController < ApplicationController
       return
     end
 
+    # Handle GET request - show confirmation page
+    if request.get?
+      # Render confirmation page (will look for end_session.html.erb)
+      return
+    end
+
+    # Handle POST request - perform the actual action
     if @story_session.end_session!(ended_by: current_user)
       # Create notifications for all other participants
       create_session_ended_notifications
@@ -170,6 +177,8 @@ class StoriesController < ApplicationController
 
   def set_story
     @story = Story.find(params[:id])
+  rescue ActiveRecord::RecordNotFound
+    redirect_to stories_path, alert: "The story you're looking for could not be found. It may have been deleted."
   end
 
   def ensure_owner

@@ -16,4 +16,13 @@ class Character < ApplicationRecord
   def can_be_edited_by?(user)
     created_by?(user) || story.creator == user
   end
+
+  # Ransack configuration for search functionality
+  def self.ransackable_attributes(auth_object = nil)
+    %w[name description created_at updated_at]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    %w[story creator]
+  end
 end
