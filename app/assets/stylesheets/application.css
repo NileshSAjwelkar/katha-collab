@@ -2,7 +2,7 @@
  * This is a manifest file that'll be compiled into application.css with Sprockets.
  * Directives tell Sprockets which files to require in the compiled output.
  *
- *= require_tree .
+ * Note: We don't use require_tree to avoid including ActiveAdmin styles in main app
  *= require_self
  */
 
