@@ -112,8 +112,8 @@ class StoriesController < ApplicationController
         current_turn: @story.participants.order("participations.joined_at").first
       )
 
-      # Send initial turn notification
-      send_initial_turn_notification(session.current_turn)
+      # Send notifications to all participants about session start
+      notify_all_participants_session_started(session)
 
       redirect_to chat_story_path(@story), notice: "Story session started!"
     else
@@ -212,6 +212,82 @@ class StoriesController < ApplicationController
       "user_#{first_participant.id}_notifications",
       target: "toast_container",
       html: toast_html
+    )
+  end
+
+  def notify_all_participants_session_started(session)
+    # Get all participants (excluding the creator who started the session)
+    other_participants = @story.participants.where.not(id: current_user.id)
+
+    other_participants.each do |participant|
+      # Create persistent notification
+      participant.notifications.create!(
+        message: "#{current_user.name} started the story session for \"#{@story.title}\"! The session is now live.",
+        notifiable: @story,
+        notification_type: "session_started"
+      )
+
+      # Send real-time toast notification with redirect
+      broadcast_session_start_notification(participant, session)
+    end
+
+    # Also notify the first turn participant with special message
+    first_participant = session.current_turn
+    if first_participant && first_participant != current_user
+      # Send enhanced toast for the person whose turn it is
+      broadcast_first_turn_notification(first_participant, session)
+    elsif first_participant && first_participant == current_user
+      # If creator is first, still send the special first turn notification
+      send_initial_turn_notification(first_participant)
+    end
+  end
+
+  def broadcast_session_start_notification(participant, session)
+    # Create toast with redirect capability
+    toast_html = ApplicationController.render(
+      partial: "shared/session_start_toast",
+      locals: {
+        toast_id: SecureRandom.hex(8),
+        message: "The story session for \"#{@story.title}\" has started! Click to join the live session.",
+        title: "Session Started! 🚀",
+        story_id: @story.id,
+        chat_url: chat_story_path(@story),
+        duration: 15000 # 15 seconds to give time to read and click
+      }
+    )
+
+    Turbo::StreamsChannel.broadcast_append_to(
+      "user_#{participant.id}_notifications",
+      target: "toast_container",
+      html: toast_html
+    )
+  end
+
+  def broadcast_first_turn_notification(first_participant, session)
+    # Enhanced notification for the first turn participant
+    toast_html = ApplicationController.render(
+      partial: "shared/session_start_toast",
+      locals: {
+        toast_id: SecureRandom.hex(8),
+        message: "The story session has started and it's YOUR TURN! You have #{@story.turn_time_limit_minutes} minutes to begin.",
+        title: "Your Turn to Start! 🎯",
+        story_id: @story.id,
+        chat_url: chat_story_path(@story),
+        duration: 20000 # 20 seconds for first turn
+      }
+    )
+
+    Turbo::StreamsChannel.broadcast_append_to(
+      "user_#{first_participant.id}_notifications",
+      target: "toast_container",
+      html: toast_html
+    )
+
+    # Also create a persistent notification
+    first_participant.notifications.create!(
+      message: "The story session has started! It's your turn to begin \"#{@story.title}\". You have #{@story.turn_time_limit_minutes} minutes.",
+      notifiable: @story,
+      notification_type: "turn_notification"
     )
   end
 

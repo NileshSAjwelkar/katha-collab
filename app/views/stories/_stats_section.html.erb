@@ -6,8 +6,8 @@
   </div>
   <div class="text-center">
     <div class="text-2xl font-bold text-gray-900 dark:text-white">
-      <%= story.current_session&.story_turns&.count || 0 %>
+      <%= story.story_contributions.count || 0 %>
     </div>
-    <div class="text-sm text-gray-500">Story Turns</div>
+    <div class="text-sm text-gray-500">Story Contributions</div>
   </div>
 </div>
