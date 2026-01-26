@@ -1,0 +1,34 @@
+<!-- Simple Stimulus Debug Section -->
+<div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+  <h3 class="text-lg font-semibold text-yellow-900 mb-2">🔍 Stimulus Debug</h3>
+  
+  <!-- Test if Stimulus is working at all -->
+  <div data-controller="toast-notifications" class="mb-4">
+    <p class="text-sm text-yellow-800 mb-2">Controller element (should connect automatically):</p>
+    <button data-action="click->toast-notifications#showInfo" 
+            data-message="Debug test message" 
+            data-title="Debug Test"
+            class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded text-sm">
+      Test Stimulus Connection
+    </button>
+  </div>
+  
+  <!-- Check if manual toast works -->
+  <div class="mb-4">
+    <p class="text-sm text-yellow-800 mb-2">Manual JS test (should work):</p>
+    <button onclick="if(window.showInfoToast) window.showInfoToast('Manual JS working', 'Manual Test')" 
+            class="bg-green-500 hover:bg-green-600 text-white px-3 py-2 rounded text-sm">
+      Test Manual JS Toast
+    </button>
+  </div>
+  
+  <!-- Console debugging -->
+  <div>
+    <p class="text-sm text-yellow-800 mb-2">Check browser console for:</p>
+    <ul class="text-xs text-yellow-700 list-disc list-inside">
+      <li>"Toast Notifications controller connected" - Controller is working</li>
+      <li>Any JavaScript errors</li>
+      <li>"Stimulus toast:" messages when clicking buttons</li>
+    </ul>
+  </div>
+</div>

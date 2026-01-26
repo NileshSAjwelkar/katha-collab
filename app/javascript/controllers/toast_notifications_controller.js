@@ -11,10 +11,13 @@ export default class extends Controller {
   }
 
   connect() {
-    console.log('Toast Notifications controller connected')
+    console.log('🔌 Toast Notifications controller connected to element:', this.element)
+    console.log('🎯 Available targets:', this.targets)
+    console.log('🎛️ Available values:', this.messageValue, this.titleValue, this.typeValue, this.durationValue)
     
     // If values are provided on connect, show the toast immediately
     if (this.hasMessageValue) {
+      console.log('📝 Auto-showing toast with message value:', this.messageValue)
       this.showToast()
     }
   }
@@ -33,18 +36,22 @@ export default class extends Controller {
 
   // Specific toast type methods that match the Manual JS system
   showInfo(event) {
+    console.log('🔵 showInfo called:', event)
     event?.preventDefault()
     const message = event?.currentTarget?.dataset?.message || this.messageValue || "Information"
     const title = event?.currentTarget?.dataset?.title || this.titleValue || "Info"
     const duration = parseInt(event?.currentTarget?.dataset?.duration) || this.durationValue || 5000
+    console.log('🔵 showInfo params:', { message, title, duration })
     this.showToast(message, title, "info", duration)
   }
 
   showSuccess(event) {
+    console.log('🟢 showSuccess called:', event)
     event?.preventDefault()
     const message = event?.currentTarget?.dataset?.message || this.messageValue || "Success!"
     const title = event?.currentTarget?.dataset?.title || this.titleValue || "Success"
     const duration = parseInt(event?.currentTarget?.dataset?.duration) || this.durationValue || 5000
+    console.log('🟢 showSuccess params:', { message, title, duration })
     this.showToast(message, title, "success", duration)
   }
 
@@ -73,11 +80,16 @@ export default class extends Controller {
   }
 
   createToast(message, title, type, duration) {
+    console.log('🏗️ createToast called:', { message, title, type, duration })
+    
     const toastContainer = this.hasContainerTarget ? this.containerTarget : document.getElementById('toast_container')
     
     if (!toastContainer) {
-      console.error('Toast container not found')
+      console.error('❌ Toast container not found! Looked for:', 'toast_container')
+      console.error('Available element with id:', document.getElementById('toast_container'))
       return
+    } else {
+      console.log('✅ Toast container found:', toastContainer)
     }
 
     const toastId = 'stimulus_' + Math.random().toString(36).substring(2, 15)
