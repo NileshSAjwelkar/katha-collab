@@ -9,9 +9,6 @@ Rails.application.routes.draw do
   
   root "home#index"
 
-  # Test route for toast notifications
-  post "/test_toast", to: "home#test_toast", as: :test_toast
-
   # Toast system examples
   resources :examples, only: [:index] do
     collection do
@@ -46,7 +43,6 @@ Rails.application.routes.draw do
     end
     collection do
       patch :mark_all_as_read
-      post :test_toast
       get :count
     end
   end

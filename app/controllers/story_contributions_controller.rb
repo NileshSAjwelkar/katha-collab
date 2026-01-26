@@ -88,22 +88,9 @@ class StoryContributionsController < ApplicationController
       notification_type: "turn_notification"
     )
 
-    # Send real-time toast notification
-    toast_html = ApplicationController.render(
-      partial: "shared/toast",
-      locals: {
-        toast_id: SecureRandom.hex(8),
-        message: "It's your turn! You have #{@story.turn_time_limit_minutes} minutes to add to \"#{@story.title}\".",
-        title: "Your Turn! 🎯",
-        type: "turn",
-        duration: 8000 # 8 seconds for turn notifications
-      }
-    )
-
-    Turbo::StreamsChannel.broadcast_append_to(
-      "user_#{next_participant.id}_notifications",
-      target: "toast_container",
-      html: toast_html
-    )
+    # Log notification instead of broadcasting for now
+    # This prevents the missing template error while maintaining the interface
+    Rails.logger.info "=== TURN NOTIFICATION: Next turn for #{next_participant.id} in story #{@story.id} ==="
+    # TODO: Implement proper Turbo Stream broadcasting for Manual JS Toast system
   end
 end

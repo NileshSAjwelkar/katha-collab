@@ -180,46 +180,17 @@ class Participation < ApplicationRecord
   end
 
   def broadcast_join_notification_to_story_viewers
-    # Send toast notification to everyone currently viewing the story page
-    # This uses the story-specific channel that viewers subscribe to when on the story show page
-    toast_html = ApplicationController.render(
-      partial: "shared/toast",
-      locals: {
-        toast_id: SecureRandom.hex(8),
-        message: "#{user.username} joined the story! #{story.participants_count}/#{story.max_participants} participants now.",
-        title: "Story Updated! ✨",
-        type: "info",
-        duration: 4000
-      }
-    )
-
-    # Broadcast to the general story channel (viewers of story page will see this)
-    Turbo::StreamsChannel.broadcast_append_to(
-      "story_#{story.id}",
-      target: "toast_container",
-      html: toast_html
-    )
+    # Log notification instead of broadcasting for now
+    # This prevents the missing template error while maintaining the interface
+    Rails.logger.info "=== JOIN NOTIFICATION: #{user.username} joined story #{story.id} ==="
+    # TODO: Implement proper Turbo Stream broadcasting for Manual JS Toast system
   end
 
   def broadcast_leave_notification_to_story_viewers(leaving_user)
-    # Send toast notification to everyone currently viewing the story page
-    toast_html = ApplicationController.render(
-      partial: "shared/toast",
-      locals: {
-        toast_id: SecureRandom.hex(8),
-        message: "#{leaving_user.full_name} left the story. #{story.participants_count}/#{story.max_participants} participants now.",
-        title: "Story Updated! 👋",
-        type: "info",
-        duration: 4000
-      }
-    )
-
-    # Broadcast to the general story channel
-    Turbo::StreamsChannel.broadcast_append_to(
-      "story_#{story.id}",
-      target: "toast_container",
-      html: toast_html
-    )
+    # Log notification instead of broadcasting for now
+    # This prevents the missing template error while maintaining the interface
+    Rails.logger.info "=== LEAVE NOTIFICATION: #{leaving_user.full_name} left story #{story.id} ==="
+    # TODO: Implement proper Turbo Stream broadcasting for Manual JS Toast system
   end
 
   def broadcast_story_index_update

@@ -29,14 +29,10 @@ module ApplicationHelper
   end
 
   def toast_notification(message, type: "info", title: nil, duration: 5000)
-    toast_id = SecureRandom.hex(8)
-    render partial: "shared/toast", locals: {
-      toast_id: toast_id,
-      message: message,
-      title: title,
-      type: type,
-      duration: duration
-    }
+    # Generate JavaScript to show toast using the Manual JS system
+    javascript_tag do
+      raw "if (window.showToast) { window.showToast('#{j(message)}', '#{j(title)}', '#{type}', #{duration}); }"
+    end
   end
 
   # Toast notification helpers for views

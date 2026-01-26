@@ -83,15 +83,11 @@ class StoriesController < ApplicationController
         end
         
         format.turbo_stream do
-          # Send a toast notification directly in the Turbo Stream response
+          # Send a toast notification directly using Manual JS Toast system
+          toast_js = "window.showSuccessToast('You successfully joined \"#{@story.title}\"! Welcome to the story.', 'Welcome! 🎉', 5000);"
+          
           render turbo_stream: [
-            turbo_stream.append("toast_container", partial: "shared/toast", locals: {
-              toast_id: SecureRandom.hex(8),
-              message: "You successfully joined \"#{@story.title}\"! Welcome to the story.",
-              title: "Welcome! 🎉",
-              type: "success",
-              duration: 5000
-            })
+            turbo_stream.action(:invoke, "call", toast_js)
           ]
         end
       end
@@ -99,13 +95,13 @@ class StoriesController < ApplicationController
       respond_to do |format|
         format.html { redirect_to @story, alert: "Unable to join this story." }
         format.turbo_stream do
-          render turbo_stream: turbo_stream.append("toast_container", partial: "shared/toast", locals: {
-            toast_id: SecureRandom.hex(8),
-            message: "Unable to join this story.",
-            title: "Error",
-            type: "error",
-            duration: 5000
-          })
+          render turbo_stream: turbo_stream.append("toast_container", "
+            <script>
+              if (window.showToast) {
+                window.showToast('Unable to join this story.', 'Error', 'error', 5000);
+              }
+            </script>
+          ")
         end
       end
     end
@@ -264,23 +260,10 @@ class StoriesController < ApplicationController
       notification_type: "turn_notification"
     )
 
-    # Send real-time toast notification
-    toast_html = ApplicationController.render(
-      partial: "shared/toast",
-      locals: {
-        toast_id: SecureRandom.hex(8),
-        message: "The story session has started! It's your turn to begin the story. You have #{@story.turn_time_limit_minutes} minutes to add your contribution.",
-        title: "Story Started! 🚀",
-        type: "turn",
-        duration: 10000 # 10 seconds for session start
-      }
-    )
-
-    Turbo::StreamsChannel.broadcast_append_to(
-      "user_#{first_participant.id}_notifications",
-      target: "toast_container",
-      html: toast_html
-    )
+    # Log notification instead of broadcasting for now
+    # This prevents the missing template error while maintaining the interface
+    Rails.logger.info "=== INITIAL TURN NOTIFICATION: Story #{@story.id} started for #{first_participant.id} ==="
+    # TODO: Implement proper Turbo Stream broadcasting for Manual JS Toast system
   end
 
   def notify_all_participants_session_started(session)
@@ -320,23 +303,24 @@ class StoriesController < ApplicationController
       duration: 12000
     )
 
-    # Also create enhanced toast with redirect capability
-    toast_html = ApplicationController.render(
-      partial: "shared/session_start_toast",
-      locals: {
-        toast_id: SecureRandom.hex(8),
-        message: "The story session for \"#{@story.title}\" has started! Click to join the live session.",
-        title: "Session Started! 🚀",
-        story_id: @story.id,
-        chat_url: chat_story_path(@story),
-        duration: 15000 # 15 seconds to give time to read and click
-      }
-    )
+    # Also create enhanced toast with redirect capability using Manual JS system
+    toast_script = "
+      <script>
+        if (window.showToast) {
+          // Create custom toast with redirect button
+          const message = '#{j("The story session for \"#{@story.title}\" has started!")}';
+          const chatUrl = '#{j(chat_story_path(@story))}';
+          
+          // Show the toast
+          window.showToast(message + ' <br><button onclick=\"window.location.href=\\'' + chatUrl + '\\';\" class=\"mt-2 px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm\">Join Session</button>', 'Session Started! 🚀', 'info', 15000);
+        }
+      </script>
+    "
 
     Turbo::StreamsChannel.broadcast_append_to(
       "user_#{participant.id}_notifications",
       target: "toast_container",
-      html: toast_html
+      html: toast_script
     )
   end
 
@@ -350,23 +334,24 @@ class StoriesController < ApplicationController
       duration: 15000
     )
 
-    # Enhanced notification for the first turn participant
-    toast_html = ApplicationController.render(
-      partial: "shared/session_start_toast",
-      locals: {
-        toast_id: SecureRandom.hex(8),
-        message: "The story session has started and it's YOUR TURN! You have #{@story.turn_time_limit_minutes} minutes to begin.",
-        title: "Your Turn to Start! 🎯",
-        story_id: @story.id,
-        chat_url: chat_story_path(@story),
-        duration: 20000 # 20 seconds for first turn
-      }
-    )
+    # Enhanced notification for the first turn participant using Manual JS system
+    toast_script = "
+      <script>
+        if (window.showToast) {
+          // Create custom toast for first turn with redirect button
+          const message = '#{j("The story session has started and it's YOUR TURN! You have #{@story.turn_time_limit_minutes} minutes to begin.")}';
+          const chatUrl = '#{j(chat_story_path(@story))}';
+          
+          // Show the toast with redirect button
+          window.showToast(message + ' <br><button onclick=\"window.location.href=\\'' + chatUrl + '\\';\" class=\"mt-2 px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 text-sm font-medium\">Start Writing!</button>', 'Your Turn to Start! 🎯', 'success', 20000);
+        }
+      </script>
+    "
 
     Turbo::StreamsChannel.broadcast_append_to(
       "user_#{first_participant.id}_notifications",
       target: "toast_container",
-      html: toast_html
+      html: toast_script
     )
 
     # Also create a persistent notification

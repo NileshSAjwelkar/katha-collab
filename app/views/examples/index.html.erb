@@ -13,34 +13,34 @@
     
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <%= link_to "Success Example", 
-          examples_create_success_example_path, 
+          create_success_example_examples_path, 
           method: :post,
           class: "bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
       
       <%= link_to "Error Example", 
-          examples_create_error_example_path, 
+          create_error_example_examples_path, 
           method: :post,
           class: "bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
       
       <%= link_to "Warning Example", 
-          examples_warning_example_path, 
+          warning_example_examples_path, 
           method: :post,
           class: "bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
       
       <%= link_to "Info Example", 
-          examples_info_example_path, 
+          info_example_examples_path, 
           method: :post,
           class: "bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
     </div>
     
     <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
       <%= link_to "Custom Duration (2s)", 
-          examples_custom_example_path, 
+          custom_example_examples_path, 
           method: :post,
           class: "bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
       
       <%= link_to "Persistent Toast", 
-          examples_persistent_example_path, 
+          persistent_example_examples_path, 
           method: :post,
           class: "bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
     </div>
@@ -53,13 +53,13 @@
     
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <%= link_to "Real-time Toast", 
-          examples_realtime_example_path, 
+          realtime_example_examples_path, 
           method: :post,
           data: { turbo_method: :post },
           class: "bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
       
       <%= link_to "Multiple Toasts", 
-          examples_multiple_example_path, 
+          multiple_example_examples_path, 
           method: :post,
           data: { turbo_method: :post },
           class: "bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>

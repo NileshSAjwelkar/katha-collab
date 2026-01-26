@@ -39,36 +39,4 @@ class NotificationsController < ApplicationController
       format.json { render json: { count: count } }
     end
   end
-
-  def test_toast
-    # Test different toast types
-    toast_type = params[:type] || "turn"
-
-    Rails.logger.info "=== TESTING TOAST: #{toast_type} for user #{current_user&.id || 'anonymous'} ==="
-
-    if current_user
-      case toast_type
-      when "turn"
-        broadcast_toast_to_user(current_user, "It's your turn to add to the story.", type: "turn", title: "Your Turn!")
-      when "success"
-        broadcast_toast_to_user(current_user, "This is a success message.", type: "success", title: "Success!")
-      when "error"
-        broadcast_toast_to_user(current_user, "This is an error message.", type: "error", title: "Error!")
-      when "warning"
-        broadcast_toast_to_user(current_user, "This is a warning message.", type: "warning", title: "Warning!")
-      when "info"
-        broadcast_toast_to_user(current_user, "This is an info message.", type: "info", title: "Information")
-      end
-      flash[:notice] = "#{toast_type.titleize} toast sent!"
-    else
-      flash[:alert] = "Please log in to test toasts"
-    end
-
-    Rails.logger.info "=== TOAST BROADCAST COMPLETED ==="
-
-    respond_to do |format|
-      format.html { redirect_back(fallback_location: root_path) }
-      format.turbo_stream { head :ok }
-    end
-  end
 end

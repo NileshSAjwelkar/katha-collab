@@ -9,6 +9,4 @@
 //= link controllers/hello_controller.js
 //= link controllers/index.js
 //= link controllers/notifications_controller.js
-//= link controllers/session_redirect_controller.js
 //= link controllers/sidebar_controller.js
-//= link controllers/toast_controller.js
