@@ -10,3 +10,4 @@
 //= link controllers/index.js
 //= link controllers/notifications_controller.js
 //= link controllers/sidebar_controller.js
+//= link controllers/toast_notifications_controller.js
