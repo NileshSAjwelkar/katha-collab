@@ -75,6 +75,9 @@ class StoriesController < ApplicationController
         joined_at: Time.current
       )
       
+      # Notify story owner about new participant joining
+      notify_story_owner_of_join(current_user)
+      
       respond_to do |format|
         format.html do
           # Send success toast to the joining user
@@ -393,6 +396,33 @@ class StoriesController < ApplicationController
 
     # Broadcast real-time updates to refresh the UI
     broadcast_story_updates_after_leave
+  end
+
+  def notify_story_owner_of_join(joining_user)
+    # Don't notify if the owner is joining their own story
+    return if @story.creator == joining_user
+    
+    # Create notification for the story creator
+    @story.creator.notifications.create!(
+      message: "#{joining_user.full_name} has joined your story \"#{@story.title}\". #{@story.participants_count}/#{@story.max_participants} participants now.",
+      notifiable: @story,
+      notification_type: "user_joined"
+    )
+
+    # Send real-time JS Info toast notification to story creator
+    toast_script = "
+      <script>
+        if (window.showInfoToast) {
+          window.showInfoToast('#{j("#{joining_user.full_name} joined your story \"#{@story.title}\"! #{@story.participants_count}/#{@story.max_participants} participants now.")}', 'New Participant! 🎉', 6000);
+        }
+      </script>
+    "
+
+    Turbo::StreamsChannel.broadcast_append_to(
+      "user_#{@story.creator.id}_notifications",
+      target: "toast_container",
+      html: toast_script
+    )
   end
 
   def broadcast_story_updates_after_leave
