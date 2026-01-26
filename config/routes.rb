@@ -12,6 +12,20 @@ Rails.application.routes.draw do
   # Test route for toast notifications
   post "/test_toast", to: "home#test_toast", as: :test_toast
 
+  # Toast system examples
+  resources :examples, only: [:index] do
+    collection do
+      post :create_success_example
+      post :create_error_example
+      post :warning_example
+      post :info_example
+      post :custom_example
+      post :realtime_example
+      post :multiple_example
+      post :persistent_example
+    end
+  end
+
   resources :stories do
     member do
       post :join
@@ -33,6 +47,7 @@ Rails.application.routes.draw do
     collection do
       patch :mark_all_as_read
       post :test_toast
+      get :count
     end
   end
 

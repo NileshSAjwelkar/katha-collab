@@ -32,6 +32,14 @@ class NotificationsController < ApplicationController
     end
   end
 
+  def count
+    count = current_user.notifications.unread.count
+
+    respond_to do |format|
+      format.json { render json: { count: count } }
+    end
+  end
+
   def test_toast
     # Test different toast types
     toast_type = params[:type] || "turn"

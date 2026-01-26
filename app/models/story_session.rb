@@ -11,7 +11,10 @@ class StorySession < ApplicationRecord
     expired: 4
   }
 
-  validates :story_id, uniqueness: { message: "already has an active session" }
+  validates :story_id, uniqueness: { 
+    message: "already has an active session",
+    conditions: -> { where(status: [:active, :paused]) }
+  }
 
   scope :active_sessions, -> { where(status: :active) }
   scope :recently_completed, -> { where(status: :completed).order(ended_at: :desc) }

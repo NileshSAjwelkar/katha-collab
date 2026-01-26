@@ -21,16 +21,189 @@
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    
+    <%# Import maps and JavaScript %>
+    <%= javascript_importmap_tags %>
+    
+    <!-- Global Toast System - Available Throughout Application -->
+    <script>
+      console.log('Initializing Global Toast System...');
+      window.layoutJSLoaded = true;
+      
+      // Enhanced Global Toast Function for entire application
+      window.showToast = function(message, title = "", type = "info", duration = 5000) {
+        console.log('Global showToast called:', { message, title, type, duration });
+        
+        const toastContainer = document.getElementById('toast_container');
+        if (!toastContainer) {
+          console.error('Toast container not found');
+          return;
+        }
+        
+        const toastId = 'toast_' + Math.random().toString(36).substring(2, 15);
+        
+        // Get type-specific classes and icons
+        const typeConfig = getToastTypeConfig(type);
+        
+        // Create toast element with enhanced styling
+        const toast = document.createElement('div');
+        toast.id = toastId;
+        toast.className = `max-w-sm w-full bg-white border-l-4 ${typeConfig.borderColor} rounded-lg shadow-xl transform translate-x-full opacity-0 transition-all duration-500 ease-out hover:shadow-2xl relative mb-4`;
+        
+        toast.innerHTML = `
+          <div class="flex items-start p-4">
+            <div class="flex-shrink-0 mr-3">
+              ${typeConfig.icon}
+            </div>
+            <div class="flex-1">
+              ${title ? `<p class="text-sm font-semibold text-gray-900">${title}</p>` : ''}
+              <p class="text-sm text-gray-600 ${title ? 'mt-1' : ''}">${message}</p>
+            </div>
+            <button onclick="removeToast('${toastId}')" class="ml-2 text-gray-400 hover:text-gray-600 focus:outline-none">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+              </svg>
+            </button>
+          </div>
+        `;
+        
+        // Add progress bar for timed toasts
+        if (duration > 0) {
+          const progressBar = document.createElement('div');
+          progressBar.className = `absolute bottom-0 left-0 h-1 ${typeConfig.progressColor} opacity-30 transition-all ease-linear rounded-b-lg`;
+          progressBar.style.width = '100%';
+          progressBar.style.transitionDuration = `${duration}ms`;
+          toast.appendChild(progressBar);
+          
+          // Start progress animation
+          setTimeout(() => {
+            progressBar.style.width = '0%';
+          }, 50);
+        }
+        
+        // Add to container
+        toastContainer.appendChild(toast);
+        
+        // Animate in with bounce effect
+        setTimeout(() => {
+          toast.classList.remove('translate-x-full', 'opacity-0');
+          toast.classList.add('translate-x-0', 'opacity-100');
+          
+          // Add subtle bounce
+          setTimeout(() => {
+            toast.style.transform = 'translateX(-4px)';
+            setTimeout(() => {
+              toast.style.transform = 'translateX(0px)';
+            }, 100);
+          }, 200);
+        }, 10);
+        
+        // Auto-hide after duration
+        if (duration > 0) {
+          setTimeout(() => {
+            removeToast(toastId);
+          }, duration);
+        }
+        
+        console.log('Toast created:', toastId);
+        return toastId;
+      };
+      
+      // Helper function to remove toasts
+      window.removeToast = function(toastId) {
+        const toast = document.getElementById(toastId);
+        if (toast) {
+          toast.classList.add('translate-x-full', 'opacity-0', 'scale-95');
+          setTimeout(() => {
+            if (toast && toast.parentNode) {
+              toast.remove();
+            }
+          }, 500);
+        }
+      };
+      
+      // Helper function for toast type configuration
+      function getToastTypeConfig(type) {
+        const configs = {
+          success: {
+            borderColor: 'border-green-500',
+            progressColor: 'bg-green-500',
+            icon: '<svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>'
+          },
+          error: {
+            borderColor: 'border-red-500',
+            progressColor: 'bg-red-500',
+            icon: '<svg class="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>'
+          },
+          warning: {
+            borderColor: 'border-yellow-500',
+            progressColor: 'bg-yellow-500',
+            icon: '<svg class="w-5 h-5 text-yellow-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>'
+          },
+          info: {
+            borderColor: 'border-blue-500',
+            progressColor: 'bg-blue-500',
+            icon: '<svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>'
+          },
+          turn: {
+            borderColor: 'border-purple-500',
+            progressColor: 'bg-purple-500',
+            icon: '<svg class="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 14a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 7.618V9a1 1 0 11-2 0V7.618L6.237 6.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 14a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clip-rule="evenodd"/></svg>'
+          }
+        };
+        return configs[type] || configs.info;
+      }
+      
+      // Convenience methods for common toast types
+      window.showSuccessToast = function(message, title = "Success!") {
+        return window.showToast(message, title, 'success', 4000);
+      };
+      
+      window.showErrorToast = function(message, title = "Error!") {
+        return window.showToast(message, title, 'error', 6000);
+      };
+      
+      window.showWarningToast = function(message, title = "Warning!") {
+        return window.showToast(message, title, 'warning', 5000);
+      };
+      
+      window.showInfoToast = function(message, title = "Info") {
+        return window.showToast(message, title, 'info', 4000);
+      };
+      
+      console.log('✅ Global Toast System Ready! Available methods:', [
+        'showToast(message, title, type, duration)',
+        'showSuccessToast(message, title)',
+        'showErrorToast(message, title)', 
+        'showWarningToast(message, title)',
+        'showInfoToast(message, title)',
+        'removeToast(toastId)'
+      ]);
+      
+      // Auto-show flash toasts on page load
+      <% if flash_toast_data %>
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('Showing flash toast:', <%= raw flash_toast_data.to_json %>);
+        const flashData = <%= raw flash_toast_data.to_json %>;
+        window.showToast(
+          flashData.message,
+          flashData.title,
+          flashData.type,
+          flashData.duration
+        );
+      });
+      <% end %>
+    </script>
   </head>
 
   <body class="bg-gray-50">
-    <!-- Toast Container -->
-    <div id="toast_container" class="fixed top-4 right-4 space-y-3 z-50"></div>
+    <!-- Toast Container with enhanced styling -->
+    <div id="toast_container" class="fixed top-4 right-4 space-y-2 z-50 toast-container max-w-sm"></div>
     
     <% if user_signed_in? %>
       <%= turbo_stream_from "user_#{current_user.id}_notifications" %>
       <!-- Admin Layout for Authenticated Users -->
-      <div class="flex h-screen bg-gray-100" data-controller="sidebar">
+      <div class="flex h-screen bg-gray-100" data-controller="sidebar notifications" data-notifications-user-id-value="<%= current_user.id %>">
         <!-- Desktop Sidebar -->
         <div class="hidden lg:flex lg:flex-shrink-0">
           <div class="flex flex-col w-64">

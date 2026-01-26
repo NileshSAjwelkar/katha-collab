@@ -75,18 +75,39 @@ class StoriesController < ApplicationController
         joined_at: Time.current
       )
       
-      # Send success toast to the joining user
-      broadcast_toast_to_user(
-        current_user,
-        "You successfully joined \"#{@story.title}\"! Welcome to the story.",
-        type: "success",
-        title: "Welcome! 🎉",
-        duration: 5000
-      )
-      
-      redirect_to @story, notice: "Successfully joined the story!"
+      respond_to do |format|
+        format.html do
+          # Send success toast to the joining user
+          flash[:notice] = "Successfully joined the story!"
+          redirect_to @story
+        end
+        
+        format.turbo_stream do
+          # Send a toast notification directly in the Turbo Stream response
+          render turbo_stream: [
+            turbo_stream.append("toast_container", partial: "shared/toast", locals: {
+              toast_id: SecureRandom.hex(8),
+              message: "You successfully joined \"#{@story.title}\"! Welcome to the story.",
+              title: "Welcome! 🎉",
+              type: "success",
+              duration: 5000
+            })
+          ]
+        end
+      end
     else
-      redirect_to @story, alert: "Unable to join this story."
+      respond_to do |format|
+        format.html { redirect_to @story, alert: "Unable to join this story." }
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.append("toast_container", partial: "shared/toast", locals: {
+            toast_id: SecureRandom.hex(8),
+            message: "Unable to join this story.",
+            title: "Error",
+            type: "error",
+            duration: 5000
+          })
+        end
+      end
     end
   end
 
@@ -113,30 +134,43 @@ class StoriesController < ApplicationController
 
   def start_session
     if @story.ready_to_start?
-      @story.update!(status: :in_progress)
+      begin
+        @story.update!(status: :in_progress)
+        session = @story.start_new_session!
 
-      session = @story.create_story_session!(
-        status: :active,
-        started_at: Time.current,
-        expires_at: @story.session_duration_minutes.minutes.from_now,
-        current_turn: @story.participants.order("participations.joined_at").first
-      )
+        # Send notifications to all participants about session start
+        notify_all_participants_session_started(session)
 
-      # Send notifications to all participants about session start
-      notify_all_participants_session_started(session)
+        # Also notify the session starter
+        broadcast_toast_to_user(
+          current_user,
+          "Story session started successfully! All participants have been notified.",
+          type: "success",
+          title: "Session Started! 🚀",
+          duration: 6000
+        )
 
-      # Also notify the session starter
-      broadcast_toast_to_user(
-        current_user,
-        "Story session started successfully! All participants have been notified.",
-        type: "success",
-        title: "Session Started! 🚀",
-        duration: 6000
-      )
+        flash_success("Story session started successfully!", "Session Started! 🚀")
+        redirect_to chat_story_path(@story)
 
-      redirect_to chat_story_path(@story), notice: "Story session started!"
+      rescue ActiveRecord::RecordInvalid => e
+        Rails.logger.error "Failed to start story session: #{e.message}"
+        
+        # Handle specific error cases
+        if e.message.include?("already active")
+          flash_warning("Story session is already running!", "Session Active")
+          redirect_to chat_story_path(@story)
+        elsif e.message.include?("already been completed")
+          flash_info("This story has already been completed.", "Story Complete")
+          redirect_to @story
+        else
+          flash_error("Failed to start session: #{e.message}", "Session Error")
+          redirect_to @story
+        end
+      end
     else
-      redirect_to @story, alert: "Need at least 2 participants to start the session."
+      flash_error("Need at least 2 participants to start the session.", "Cannot Start Session")
+      redirect_to @story
     end
   end
 
@@ -176,10 +210,16 @@ class StoriesController < ApplicationController
     @new_contribution = StoryContribution.new(story: @story)
     @participants = @story.participants.includes(:participations)
 
+    # If there's no session, show a helpful message
+    unless @story_session
+      flash_info("This story doesn't have an active session yet. The story creator can start a session when ready.", "No Active Session")
+    end
+
     # Check if session has expired
     if @story_session&.expired?
       @story_session.update!(status: :expired)
       @story.update!(status: :completed)
+      flash_warning("The story session has expired and the story is now complete.", "Session Expired")
     end
   end
 

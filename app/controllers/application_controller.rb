@@ -5,11 +5,21 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
+  # Include toast notification functionality
+  include Toastable
+
   # Devise parameter sanitization
   before_action :authenticate_user!
   before_action :configure_permitted_parameters, if: :devise_controller?
 
+  # Add helper method to access flash toast data in views
+  helper_method :flash_toast_data
+
   protected
+
+  def flash_toast_data
+    flash[:toast]&.with_indifferent_access
+  end
 
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:sign_up, keys: [ :username, :email ])

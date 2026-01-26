@@ -1,2 +1,2 @@
-// Import and configure Action Cable
-import "./channels"
+// Import and configure Action Cable consumer
+import "./consumer"

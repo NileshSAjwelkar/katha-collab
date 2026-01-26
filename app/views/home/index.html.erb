@@ -11,6 +11,8 @@
           <p class="text-gray-600 mt-1">Here's what's happening with your stories today.</p>
         </div>
         <div class="flex space-x-3">
+          <%= link_to "Toast Examples", examples_path, 
+              class: "bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200" %>
           <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
             New Story
           </button>
@@ -53,39 +55,46 @@
 
     <script>
       function testToast() {
-        // Create a manual toast element
-        const toastContainer = document.getElementById('toast_container');
-        const toastHtml = `
-          <div class="max-w-sm w-full bg-white border-l-4 border-green-400 rounded-lg shadow-lg transform translate-x-full opacity-0 transition-all duration-300 ease-in-out"
-               data-controller="toast" 
-               data-toast-type-value="success" 
-               data-toast-duration-value="5000">
-            <div class="flex items-start p-4">
-              <div class="flex-shrink-0 mr-3">
-                <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                </svg>
-              </div>
-              <div class="flex-1">
-                <p class="text-sm font-semibold text-gray-900">Manual Test Success!</p>
-                <p class="mt-1 text-sm text-gray-600">This is a manually created toast notification.</p>
-              </div>
-              <div class="ml-4 flex-shrink-0">
-                <button type="button" 
-                        data-action="click->toast#close"
-                        class="bg-white rounded-md inline-flex text-gray-400 hover:text-gray-500 focus:outline-none">
-                  <span class="sr-only">Close</span>
-                  <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
+        console.log('=== TOAST TEST DEBUG ===');
+        console.log('Manual toast test triggered');
+        console.log('Layout JS loaded:', window.layoutJSLoaded);
+        console.log('window.showToast type:', typeof window.showToast);
+        console.log('window.globalShowToast type:', typeof window.globalShowToast);
+        console.log('window.KathaCollab:', window.KathaCollab);
         
-        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
-        console.log('Manual toast created');
+        // Check all possible function sources
+        const showToastFn = window.showToast || window.globalShowToast || (window.KathaCollab && window.KathaCollab.showToast);
+        
+        if (showToastFn && typeof showToastFn === 'function') {
+          console.log('✅ Found showToast function, calling it...');
+          try {
+            showToastFn('This is a manually created toast notification!', 'Manual Test Success!', 'success', 5000);
+          } catch (error) {
+            console.error('Error calling showToast:', error);
+          }
+        } else {
+          console.error('❌ No showToast function available');
+          console.log('Available window properties with "show" or "toast":', 
+            Object.getOwnPropertyNames(window).filter(prop => 
+              prop.toLowerCase().includes('show') || prop.toLowerCase().includes('toast')
+            )
+          );
+          
+          // Try to create a simple manual toast
+          const toastContainer = document.getElementById('toast_container');
+          if (toastContainer) {
+            console.log('Creating emergency toast...');
+            const toast = document.createElement('div');
+            toast.className = 'max-w-sm w-full bg-red-50 border-l-4 border-red-500 rounded-lg shadow-xl p-4 mb-4';
+            toast.innerHTML = '<p class="text-red-800">❌ Global showToast function not available. Check console for details.</p>';
+            toastContainer.appendChild(toast);
+            setTimeout(() => toast.remove(), 8000);
+          } else {
+            console.error('❌ Toast container also not found');
+            alert('ERROR: Global showToast function not loaded AND toast container not found. Please refresh the page.');
+          }
+        }
+        console.log('=== END TOAST TEST ===');
       }
     </script>
 

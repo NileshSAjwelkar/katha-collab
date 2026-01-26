@@ -38,4 +38,25 @@ module ApplicationHelper
       duration: duration
     }
   end
+
+  # Toast notification helpers for views
+  def toast_button(text, message, title = nil, type = "info", **options)
+    css_classes = options[:class] || "px-4 py-2 rounded-lg font-medium transition-colors duration-200"
+    onclick = "window.show#{type.capitalize}Toast('#{j(message)}'#{title ? ", '#{j(title)}'" : ''}); return false;"
+    
+    button_tag(text, onclick: onclick, class: css_classes, **options.except(:class))
+  end
+  
+  def toast_link(text, message, title = nil, type = "info", **options)
+    css_classes = options[:class] || "text-blue-600 hover:text-blue-800"
+    onclick = "window.show#{type.capitalize}Toast('#{j(message)}'#{title ? ", '#{j(title)}'" : ''}); return false;"
+    
+    link_to(text, "#", onclick: onclick, class: css_classes, **options.except(:class))
+  end
+  
+  # Generate JavaScript for showing toast (useful in Turbo Stream responses)
+  def toast_script(message, title = nil, type = "info", duration = nil)
+    duration_param = duration ? ", #{duration}" : ""
+    raw "<script>window.show#{type.capitalize}Toast('#{j(message)}'#{title ? ", '#{j(title)}'" : ''}#{duration_param});</script>"
+  end
 end

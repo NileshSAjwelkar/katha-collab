@@ -1,0 +1,180 @@
+<% content_for :title, "Toast System Examples" %>
+
+<div class="max-w-4xl mx-auto p-6">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">🍞 Global Toast System</h1>
+    <p class="text-lg text-gray-600">Comprehensive examples of using the toast notification system throughout the application.</p>
+  </div>
+
+  <!-- Flash-based Toasts (with page redirect) -->
+  <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+    <h2 class="text-xl font-semibold text-gray-900 mb-4">📄 Flash-based Toasts (Controller → Redirect)</h2>
+    <p class="text-gray-600 mb-4">These examples use Rails flash messages that appear after page redirect:</p>
+    
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <%= link_to "Success Example", 
+          examples_create_success_example_path, 
+          method: :post,
+          class: "bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
+      
+      <%= link_to "Error Example", 
+          examples_create_error_example_path, 
+          method: :post,
+          class: "bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
+      
+      <%= link_to "Warning Example", 
+          examples_warning_example_path, 
+          method: :post,
+          class: "bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
+      
+      <%= link_to "Info Example", 
+          examples_info_example_path, 
+          method: :post,
+          class: "bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
+    </div>
+    
+    <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <%= link_to "Custom Duration (2s)", 
+          examples_custom_example_path, 
+          method: :post,
+          class: "bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
+      
+      <%= link_to "Persistent Toast", 
+          examples_persistent_example_path, 
+          method: :post,
+          class: "bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
+    </div>
+  </div>
+
+  <!-- Real-time Toasts (AJAX/Turbo Stream) -->
+  <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+    <h2 class="text-xl font-semibold text-gray-900 mb-4">⚡ Real-time Toasts (AJAX/Turbo Stream)</h2>
+    <p class="text-gray-600 mb-4">These examples use Turbo Stream to show toasts without page reload:</p>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <%= link_to "Real-time Toast", 
+          examples_realtime_example_path, 
+          method: :post,
+          data: { turbo_method: :post },
+          class: "bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
+      
+      <%= link_to "Multiple Toasts", 
+          examples_multiple_example_path, 
+          method: :post,
+          data: { turbo_method: :post },
+          class: "bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-lg text-center transition-colors duration-200" %>
+    </div>
+  </div>
+
+  <!-- JavaScript Direct Usage -->
+  <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+    <h2 class="text-xl font-semibold text-gray-900 mb-4">🎯 Direct JavaScript Usage</h2>
+    <p class="text-gray-600 mb-4">Use the global toast functions directly in JavaScript:</p>
+    
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <button onclick="window.showSuccessToast('Direct JavaScript success!', 'JS Success')" 
+              class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+        JS Success
+      </button>
+      
+      <button onclick="window.showErrorToast('Direct JavaScript error!', 'JS Error')" 
+              class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+        JS Error
+      </button>
+      
+      <button onclick="window.showWarningToast('Direct JavaScript warning!', 'JS Warning')" 
+              class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+        JS Warning
+      </button>
+      
+      <button onclick="window.showInfoToast('Direct JavaScript info!', 'JS Info')" 
+              class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+        JS Info
+      </button>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <button onclick="window.showToast('Custom message with 1 second duration', 'Fast Toast', 'info', 1000)" 
+              class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+        1 Second Toast
+      </button>
+      
+      <button onclick="window.showToast('This toast never auto-hides', 'Permanent', 'warning', 0)" 
+              class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+        Permanent Toast
+      </button>
+      
+      <button onclick="showRandomToast()" 
+              class="bg-pink-500 hover:bg-pink-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+        Random Toast
+      </button>
+    </div>
+  </div>
+
+  <!-- Code Examples -->
+  <div class="bg-gray-50 rounded-lg p-6 mb-8">
+    <h2 class="text-xl font-semibold text-gray-900 mb-4">📝 Code Examples</h2>
+    
+    <div class="space-y-4">
+      <div>
+        <h3 class="font-medium text-gray-900 mb-2">In Controllers (Ruby):</h3>
+        <pre class="bg-gray-800 text-green-400 p-4 rounded-lg text-sm overflow-x-auto"><code># Include Toastable concern in ApplicationController
+include Toastable
+
+# Use flash methods (with redirect)
+flash_success("Operation completed!", "Great!")
+flash_error("Something went wrong", "Error!")
+flash_warning("Be careful!", "Warning!")
+flash_info("Just so you know", "Info")
+
+# Custom flash toast
+flash_toast("Custom message", "Title", "success", 3000)
+
+# Real-time via Turbo Stream
+render turbo_stream: turbo_stream.append("toast_container", "
+  &lt;script&gt;
+    window.showSuccessToast('Real-time message!');
+  &lt;/script&gt;
+")</code></pre>
+      </div>
+      
+      <div>
+        <h3 class="font-medium text-gray-900 mb-2">In JavaScript:</h3>
+        <pre class="bg-gray-800 text-blue-400 p-4 rounded-lg text-sm overflow-x-auto"><code>// Basic usage
+window.showToast(message, title, type, duration);
+
+// Convenience methods
+window.showSuccessToast(message, title);
+window.showErrorToast(message, title);
+window.showWarningToast(message, title);
+window.showInfoToast(message, title);
+
+// Remove specific toast
+window.removeToast(toastId);</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center">
+    <%= link_to "← Back to Home", root_path, class: "text-blue-600 hover:text-blue-800 font-medium" %>
+  </div>
+</div>
+
+<script>
+function showRandomToast() {
+  const types = ['success', 'error', 'warning', 'info'];
+  const messages = [
+    'Random success message!',
+    'Random error occurred!',
+    'Random warning alert!',
+    'Random information!'
+  ];
+  const titles = ['Random!', 'Surprise!', 'Hey!', 'Look!'];
+  
+  const randomType = types[Math.floor(Math.random() * types.length)];
+  const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+  const randomTitle = titles[Math.floor(Math.random() * titles.length)];
+  
+  window.showToast(randomMessage, randomTitle, randomType, 3000);
+}
+</script>

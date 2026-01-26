@@ -73,6 +73,42 @@ class Story < ApplicationRecord
     max_participants - participants_count
   end
 
+  # Create or reactivate a story session
+  def start_new_session!
+    Rails.logger.info "=== STARTING NEW SESSION for Story #{id} ==="
+    
+    # If there's an existing session, handle it appropriately
+    if story_session
+      Rails.logger.info "Found existing session with status: #{story_session.status}"
+      case story_session.status
+      when 'active'
+        Rails.logger.error "Cannot start: Session is already active"
+        raise ActiveRecord::RecordInvalid.new(story_session), "Session is already active"
+      when 'completed'
+        Rails.logger.error "Cannot start: Story has already been completed"
+        raise ActiveRecord::RecordInvalid.new(story_session), "Story has already been completed"
+      when 'expired', 'paused'
+        Rails.logger.info "Removing old #{story_session.status} session"
+        # Remove old session and create new one
+        story_session.destroy
+      end
+    else
+      Rails.logger.info "No existing session found"
+    end
+
+    # Create new session
+    Rails.logger.info "Creating new session..."
+    new_session = create_story_session!(
+      status: :active,
+      started_at: Time.current,
+      expires_at: session_duration_minutes.minutes.from_now,
+      current_turn: participants.order("participations.joined_at").first
+    )
+    
+    Rails.logger.info "=== SESSION CREATED SUCCESSFULLY: #{new_session.id} ==="
+    new_session
+  end
+
   # Ransack configuration for ActiveAdmin search functionality
   def self.ransackable_attributes(auth_object = nil)
     ["created_at", "description", "genre", "id", "id_value", "max_participants", 
