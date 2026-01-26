@@ -32,11 +32,31 @@ class ApplicationController < ActionController::Base
 
   # Toast notification broadcasting method - made as class method for model access
   def self.broadcast_toast_to_user(user, message, type: "info", title: nil, duration: 5000)
-    Rails.logger.info "=== TOAST NOTIFICATION to user #{user.id}: #{title} - #{message} ==="
-    # For now, just log the toast instead of broadcasting
-    # This prevents the missing template error while maintaining the interface
-    # TODO: Implement proper Turbo Stream broadcasting for Manual JS Toast system
-    Rails.logger.info "=== TOAST LOGGED (broadcast disabled) ==="
+    Rails.logger.info "=== BROADCASTING TOAST to user #{user.id}: #{title} - #{message} ==="
+
+    # Determine the correct toast function based on type
+    toast_function = case type.to_s
+                     when "success" then "showSuccessToast"
+                     when "error" then "showErrorToast"
+                     when "warning" then "showWarningToast"
+                     else "showInfoToast"
+                     end
+
+    # Create JavaScript to call the appropriate Manual JS Toast function
+    toast_script = "<script>
+      if (typeof window !== 'undefined' && window.#{toast_function}) {
+        window.#{toast_function}('#{j(message)}', '#{j(title)}', #{duration});
+      }
+    </script>"
+
+    # Broadcast via Turbo Stream
+    Turbo::StreamsChannel.broadcast_append_to(
+      "user_#{user.id}_notifications",
+      target: "toast_container",
+      html: toast_script
+    )
+
+    Rails.logger.info "=== TOAST BROADCAST COMPLETED ==="
   end
 
   protected

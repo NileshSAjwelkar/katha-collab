@@ -410,18 +410,12 @@ class StoriesController < ApplicationController
     )
 
     # Send real-time JS Info toast notification to story creator
-    toast_script = "
-      <script>
-        if (window.showInfoToast) {
-          window.showInfoToast('#{j("#{joining_user.full_name} joined your story \"#{@story.title}\"! #{@story.participants_count}/#{@story.max_participants} participants now.")}', 'New Participant! 🎉', 6000);
-        }
-      </script>
-    "
-
-    Turbo::StreamsChannel.broadcast_append_to(
-      "user_#{@story.creator.id}_notifications",
-      target: "toast_container",
-      html: toast_script
+    broadcast_toast_to_user(
+      @story.creator,
+      "#{joining_user.full_name} joined your story \"#{@story.title}\"! #{@story.participants_count}/#{@story.max_participants} participants now.",
+      type: "info",
+      title: "New Participant! 🎉",
+      duration: 6000
     )
   end
 
