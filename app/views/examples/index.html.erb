@@ -111,6 +111,112 @@
     </div>
   </div>
 
+  <!-- Stimulus-based Toasts (same visual style) -->
+  <div class="bg-white rounded-lg shadow-lg p-6 mb-8" data-controller="toast-notifications">
+    <h2 class="text-xl font-semibold text-gray-900 mb-4">⚡ Stimulus Toast Notifications (JS Info Style)</h2>
+    <p class="text-gray-600 mb-4">Same exact visual appearance as Manual JS toasts, but using Stimulus controllers:</p>
+    
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+      <button data-action="click->toast-notifications#showSuccess"
+              data-message="Stimulus success notification!"
+              data-title="Stimulus Success" 
+              data-duration="5000"
+              class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+        Stimulus Success
+      </button>
+      
+      <button data-action="click->toast-notifications#showError"
+              data-message="Stimulus error notification!"
+              data-title="Stimulus Error"
+              data-duration="5000"
+              class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+        Stimulus Error
+      </button>
+      
+      <button data-action="click->toast-notifications#showWarning"
+              data-message="Stimulus warning notification!"
+              data-title="Stimulus Warning" 
+              data-duration="5000"
+              class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+        Stimulus Warning
+      </button>
+      
+      <button data-action="click->toast-notifications#showInfo"
+              data-message="Stimulus info notification - same style as Manual JS Info!"
+              data-title="Stimulus Info" 
+              data-duration="6000"
+              class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+        Stimulus Info
+      </button>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <button data-action="click->toast-notifications#showTurn"
+              data-message="It's your turn to write the next part of the story!"
+              data-title="Your Turn"
+              data-duration="10000"
+              class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+        Stimulus Turn Notification
+      </button>
+      
+      <!-- Example with data values set on controller element -->
+      <button data-action="click->toast-notifications#showToast"
+              class="bg-pink-500 hover:bg-pink-600 text-white px-4 py-2 rounded-lg transition-colors duration-200"
+              onclick="this.closest('[data-controller]').dataset.toastNotificationsMessageValue = 'Controller-level data message!'; this.closest('[data-controller]').dataset.toastNotificationsTitleValue = 'Data Values'; this.closest('[data-controller]').dataset.toastNotificationsTypeValue = 'success';">
+        Using Data Values
+      </button>
+      
+      <button onclick="document.querySelector('[data-controller*=toast-notifications]').toastNotifications.showToast('Programmatic call', 'Direct Call', 'warning', 4000)"
+              class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+        Programmatic Call
+      </button>
+    </div>
+    
+    <div class="mt-4 p-4 bg-blue-50 rounded-lg">
+      <h3 class="text-sm font-semibold text-blue-900 mb-2">📋 Stimulus Usage Examples:</h3>
+      <div class="text-sm text-blue-800 space-y-1">
+        <p><strong>HTML:</strong> <code>&lt;div data-controller="toast-notifications"&gt;</code></p>
+        <p><strong>Button:</strong> <code>&lt;button data-action="click-&gt;toast-notifications#showInfo" data-message="..." data-title="..."&gt;</code></p>
+        <p><strong>JavaScript:</strong> <code>this.application.getControllerForElementAndIdentifier(element, "toast-notifications").showToast(...)</code></p>
+        <p><strong>Same Look:</strong> Identical visual styling to Manual JS Info toasts, including blue border, info icon, and animations!</p>
+      </div>
+    </div>
+    
+    <div class="mt-4 p-4 bg-green-50 rounded-lg">
+      <h3 class="text-sm font-semibold text-green-900 mb-2">🚀 Server-Side Stimulus Toasts (Controller → Turbo Stream):</h3>
+      <p class="text-sm text-green-800 mb-3">These buttons trigger server-side controller actions that broadcast Stimulus toasts:</p>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <%= link_to "Server Stimulus Success", 
+            stimulus_success_example_examples_path, 
+            method: :post,
+            remote: true,
+            data: { turbo_method: :post },
+            class: "bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm text-center transition-colors duration-200" %>
+        
+        <%= link_to "Server Stimulus Error", 
+            stimulus_error_example_examples_path, 
+            method: :post,
+            remote: true,
+            data: { turbo_method: :post },
+            class: "bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm text-center transition-colors duration-200" %>
+        
+        <%= link_to "Server Stimulus Warning", 
+            stimulus_warning_example_examples_path, 
+            method: :post,
+            remote: true,
+            data: { turbo_method: :post },
+            class: "bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-1 rounded text-sm text-center transition-colors duration-200" %>
+        
+        <%= link_to "Server Stimulus Info", 
+            stimulus_info_example_examples_path, 
+            method: :post,
+            remote: true,
+            data: { turbo_method: :post },
+            class: "bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm text-center transition-colors duration-200" %>
+      </div>
+    </div>
+  </div>
+
   <!-- Code Examples -->
   <div class="bg-gray-50 rounded-lg p-6 mb-8">
     <h2 class="text-xl font-semibold text-gray-900 mb-4">📝 Code Examples</h2>
@@ -151,6 +257,28 @@ window.showInfoToast(message, title);
 
 // Remove specific toast
 window.removeToast(toastId);</code></pre>
+      </div>
+      
+      <div>
+        <h3 class="font-medium text-gray-900 mb-2">Stimulus Controller Usage:</h3>
+        <pre class="bg-gray-800 text-purple-400 p-4 rounded-lg text-sm overflow-x-auto"><code>// HTML setup
+&lt;div data-controller="toast-notifications"&gt;
+  &lt;button data-action="click-&gt;toast-notifications#showInfo"
+          data-message="Your message here"
+          data-title="Title"
+          data-duration="5000"&gt;
+    Show Info Toast
+  &lt;/button&gt;
+&lt;/div&gt;
+
+// Programmatic access
+const controller = this.application.getControllerForElementAndIdentifier(
+  element, 
+  "toast-notifications"
+);
+controller.showToast("Message", "Title", "info", 5000);
+
+// Available methods: showInfo, showSuccess, showError, showWarning, showTurn</code></pre>
       </div>
     </div>
   </div>

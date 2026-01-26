@@ -71,4 +71,33 @@ module Toastable
   def broadcast_info(target, message, title = "Info")
     broadcast_toast(target, message, title, "info", 4000)
   end
+
+  # Stimulus toast broadcasting methods - trigger via Turbo Stream
+  def broadcast_stimulus_toast(target, message, title = nil, type = "info", duration = 5000)
+    render turbo_stream: turbo_stream.append(target, "
+      <div data-controller='toast-notifications'
+           data-toast-notifications-message-value='#{j(message)}'
+           data-toast-notifications-title-value='#{j(title)}'
+           data-toast-notifications-type-value='#{type}'
+           data-toast-notifications-duration-value='#{duration}'>
+      </div>
+    ")
+  end
+
+  # Stimulus convenience methods
+  def broadcast_stimulus_success(target, message, title = "Success!")
+    broadcast_stimulus_toast(target, message, title, "success", 4000)
+  end
+
+  def broadcast_stimulus_error(target, message, title = "Error!")
+    broadcast_stimulus_toast(target, message, title, "error", 6000)
+  end
+
+  def broadcast_stimulus_warning(target, message, title = "Warning!")
+    broadcast_stimulus_toast(target, message, title, "warning", 5000)
+  end
+
+  def broadcast_stimulus_info(target, message, title = "Info")
+    broadcast_stimulus_toast(target, message, title, "info", 4000)
+  end
 end

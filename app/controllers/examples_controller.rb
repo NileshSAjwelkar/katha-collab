@@ -80,4 +80,53 @@ class ExamplesController < ApplicationController
     flash_toast("This message won't disappear automatically", "Persistent Toast", "warning", 0)
     redirect_to examples_path
   end
+
+  # Stimulus Toast Examples - using Turbo Stream
+  def stimulus_success_example
+    respond_to do |format|
+      format.turbo_stream do
+        broadcast_stimulus_success("toast_container", "Stimulus success notification works perfectly!", "Stimulus Success")
+      end
+      format.html do
+        flash_success("Stimulus success example (flash fallback)")
+        redirect_to examples_path
+      end
+    end
+  end
+
+  def stimulus_error_example
+    respond_to do |format|
+      format.turbo_stream do
+        broadcast_stimulus_error("toast_container", "Stimulus error notification with same styling!", "Stimulus Error")
+      end
+      format.html do
+        flash_error("Stimulus error example (flash fallback)")
+        redirect_to examples_path
+      end
+    end
+  end
+
+  def stimulus_warning_example
+    respond_to do |format|
+      format.turbo_stream do
+        broadcast_stimulus_warning("toast_container", "Stimulus warning notification - identical visuals!", "Stimulus Warning")
+      end
+      format.html do
+        flash_warning("Stimulus warning example (flash fallback)")
+        redirect_to examples_path
+      end
+    end
+  end
+
+  def stimulus_info_example
+    respond_to do |format|
+      format.turbo_stream do
+        broadcast_stimulus_info("toast_container", "Stimulus info notification - exactly like Manual JS Info toast!", "Stimulus Info")
+      end
+      format.html do
+        flash_info("Stimulus info example (flash fallback)")
+        redirect_to examples_path
+      end
+    end
+  end
 end

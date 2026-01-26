@@ -20,6 +20,11 @@ Rails.application.routes.draw do
       post :realtime_example
       post :multiple_example
       post :persistent_example
+      # Stimulus toast examples
+      post :stimulus_success_example
+      post :stimulus_error_example
+      post :stimulus_warning_example
+      post :stimulus_info_example
     end
   end
 
