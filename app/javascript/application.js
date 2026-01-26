@@ -147,3 +147,91 @@ function getIcon(type) {
   }
   return icons[type] || icons.info;
 }
+
+// Specific toast type functions that the controller expects
+window.showSuccessToast = function(message, title = 'Success', duration = 5000) {
+  return showToastFunction(message, title, 'success', duration);
+};
+
+window.showErrorToast = function(message, title = 'Error', duration = 5000) {
+  return showToastFunction(message, title, 'error', duration);
+};
+
+window.showWarningToast = function(message, title = 'Warning', duration = 5000) {
+  return showToastFunction(message, title, 'warning', duration);
+};
+
+window.showInfoToast = function(message, title = 'Info', duration = 5000) {
+  return showToastFunction(message, title, 'info', duration);
+};
+
+window.showTurnToast = function(message, title = 'Your Turn', duration = 10000) {
+  return showToastFunction(message, title, 'turn', duration);
+};
+
+// Ensure these functions are available on DOM ready and Turbo load
+function ensureSpecificToastFunctions() {
+  if (!window.showSuccessToast) {
+    window.showSuccessToast = function(message, title = 'Success', duration = 5000) {
+      return showToastFunction(message, title, 'success', duration);
+    };
+  }
+  
+  if (!window.showErrorToast) {
+    window.showErrorToast = function(message, title = 'Error', duration = 5000) {
+      return showToastFunction(message, title, 'error', duration);
+    };
+  }
+  
+  if (!window.showWarningToast) {
+    window.showWarningToast = function(message, title = 'Warning', duration = 5000) {
+      return showToastFunction(message, title, 'warning', duration);
+    };
+  }
+  
+  if (!window.showInfoToast) {
+    window.showInfoToast = function(message, title = 'Info', duration = 5000) {
+      return showToastFunction(message, title, 'info', duration);
+    };
+  }
+  
+  if (!window.showTurnToast) {
+    window.showTurnToast = function(message, title = 'Your Turn', duration = 10000) {
+      return showToastFunction(message, title, 'turn', duration);
+    };
+  }
+}
+
+// Update existing DOM ready listener to include specific functions
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('DOM loaded from application.js, showToast available:', typeof window.showToast);
+  // Ensure function is still available
+  if (!window.showToast) {
+    window.showToast = showToastFunction;
+    console.log('Re-defined showToast on DOM ready');
+  }
+  
+  // Ensure specific toast functions are available
+  ensureSpecificToastFunctions();
+  console.log('Specific toast functions defined:', {
+    showSuccessToast: typeof window.showSuccessToast,
+    showErrorToast: typeof window.showErrorToast,
+    showWarningToast: typeof window.showWarningToast,
+    showInfoToast: typeof window.showInfoToast,
+    showTurnToast: typeof window.showTurnToast
+  });
+});
+
+// Update existing Turbo load listener to include specific functions
+document.addEventListener('turbo:load', function() {
+  console.log('Turbo loaded from application.js, showToast available:', typeof window.showToast);
+  // Ensure function is still available  
+  if (!window.showToast) {
+    window.showToast = showToastFunction;
+    console.log('Re-defined showToast on Turbo load');
+  }
+  
+  // Ensure specific toast functions are available
+  ensureSpecificToastFunctions();
+  console.log('Specific toast functions ensured on Turbo load');
+});
