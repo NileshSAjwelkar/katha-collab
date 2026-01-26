@@ -6,3 +6,6 @@ pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
 pin "@rails/actioncable", to: "actioncable.esm.js"
 pin_all_from "app/javascript/controllers", under: "controllers"
+
+# Explicit pin for toast notifications controller
+pin "controllers/toast_notifications_controller", to: "controllers/toast_notifications_controller.js"
