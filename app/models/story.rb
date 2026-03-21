@@ -54,7 +54,7 @@ class Story < ApplicationRecord
   end
 
   def ready_to_start?
-    open_for_participants? && participants.count >= 2
+    open_for_participants? && participants.count >= max_participants
   end
 
   def current_session

@@ -1,7 +1,7 @@
 class StoriesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_story, only: [ :show, :edit, :update, :destroy, :join, :leave, :start_session, :end_session, :chat ]
-  before_action :ensure_owner, only: [ :edit, :update, :destroy, :start_session ]
+  before_action :set_story, only: [ :show, :edit, :update, :destroy, :join, :leave, :start_session, :pause_session, :resume_session, :end_session, :chat ]
+  before_action :ensure_owner, only: [ :edit, :update, :destroy, :start_session, :pause_session, :resume_session ]
 
   def index
     case params[:filter]
@@ -75,20 +75,18 @@ class StoriesController < ApplicationController
         joined_at: Time.current
       )
       
-      # Notify story owner about new participant joining
-      notify_story_owner_of_join(current_user)
+  # Owner notification handled by Participation model callback
       
       respond_to do |format|
         format.html do
-          # Send success toast to the joining user
-          flash[:notice] = "Successfully joined the story!"
+          # Set a flash key for toast and redirect
+          flash[:toast] = { message: "You successfully joined \"#{@story.title}\"! Welcome to the story.", title: "Welcome! 🎉", type: "success", duration: 5000 }
           redirect_to @story
         end
-        
+
         format.turbo_stream do
           # Send a toast notification directly using Manual JS Toast system
           toast_js = "window.showSuccessToast('You successfully joined \"#{@story.title}\"! Welcome to the story.', 'Welcome! 🎉', 5000);"
-          
           render turbo_stream: [
             turbo_stream.action(:invoke, "call", toast_js)
           ]
@@ -98,13 +96,9 @@ class StoriesController < ApplicationController
       respond_to do |format|
         format.html { redirect_to @story, alert: "Unable to join this story." }
         format.turbo_stream do
-          render turbo_stream: turbo_stream.append("toast_container", "
-            <script>
-              if (window.showToast) {
-                window.showToast('Unable to join this story.', 'Error', 'error', 5000);
-              }
-            </script>
-          ")
+          render turbo_stream: turbo_stream.append("toast_container",
+            '<div data-toast-trigger data-toast-message="Unable to join this story." data-toast-title="Error" data-toast-type="error" data-toast-duration="5000" style="display:none"></div>'
+          )
         end
       end
     end
@@ -140,16 +134,8 @@ class StoriesController < ApplicationController
         # Send notifications to all participants about session start
         notify_all_participants_session_started(session)
 
-        # Also notify the session starter
-        broadcast_toast_to_user(
-          current_user,
-          "Story session started successfully! All participants have been notified.",
-          type: "success",
-          title: "Session Started! 🚀",
-          duration: 6000
-        )
-
-        flash_success("Story session started successfully!", "Session Started! 🚀")
+        # The creator gets their toast via flash on redirect (no broadcast needed)
+        flash_success("Story session started successfully! All participants have been notified.", "Session Started! 🚀")
         redirect_to chat_story_path(@story)
 
       rescue ActiveRecord::RecordInvalid => e
@@ -168,16 +154,58 @@ class StoriesController < ApplicationController
         end
       end
     else
-      flash_error("Need at least 2 participants to start the session.", "Cannot Start Session")
+      flash_error("All #{@story.max_participants} participants must join before starting the session.", "Cannot Start Session")
       redirect_to @story
     end
+  end
+
+  def pause_session
+    @story_session = @story.story_session
+
+    unless @story_session&.active?
+      flash_error("No active session to pause.", "Cannot Pause")
+      redirect_to chat_story_path(@story)
+      return
+    end
+
+    if @story_session.pause_session!
+      # Broadcast pause UI update and toast to all participants
+      broadcast_pause_state_to_all_participants(paused: true)
+
+      flash_success("Session paused. All contributions are disabled until you resume.", "Session Paused ⏸️")
+    else
+      flash_error("Failed to pause the session.", "Error")
+    end
+
+    redirect_to chat_story_path(@story)
+  end
+
+  def resume_session
+    @story_session = @story.story_session
+
+    unless @story_session&.paused?
+      flash_error("No paused session to resume.", "Cannot Resume")
+      redirect_to chat_story_path(@story)
+      return
+    end
+
+    if @story_session.resume_session!
+      # Broadcast resume UI update and toast to all participants
+      broadcast_pause_state_to_all_participants(paused: false)
+
+      flash_success("Session resumed! Contributions are enabled again.", "Session Resumed ▶️")
+    else
+      flash_error("Failed to resume the session.", "Error")
+    end
+
+    redirect_to chat_story_path(@story)
   end
 
   def end_session
     @story_session = @story.story_session
 
-    unless @story_session&.active?
-      redirect_to @story, alert: "No active session to end."
+    unless @story_session&.active? || @story_session&.paused?
+      redirect_to @story, alert: "No active or paused session to end."
       return
     end
 
@@ -220,6 +248,9 @@ class StoriesController < ApplicationController
       @story.update!(status: :completed)
       flash_warning("The story session has expired and the story is now complete.", "Session Expired")
     end
+
+    # Subscribe the user to the story contributions channel
+    gon.push(story_id: @story.id) if defined?(gon)
   end
 
   private
@@ -297,33 +328,13 @@ class StoriesController < ApplicationController
   end
 
   def broadcast_session_start_notification(participant, session)
-    # First send a standard toast notification to ensure it works
+    # Send toast notification via Turbo Stream
     broadcast_toast_to_user(
       participant,
       "#{current_user.name} started the story session for \"#{@story.title}\"! Click to join the live session.",
       type: "turn",
       title: "Session Started! 🚀",
       duration: 12000
-    )
-
-    # Also create enhanced toast with redirect capability using Manual JS system
-    toast_script = "
-      <script>
-        if (window.showToast) {
-          // Create custom toast with redirect button
-          const message = '#{j("The story session for \"#{@story.title}\" has started!")}';
-          const chatUrl = '#{j(chat_story_path(@story))}';
-          
-          // Show the toast
-          window.showToast(message + ' <br><button onclick=\"window.location.href=\\'' + chatUrl + '\\';\" class=\"mt-2 px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm\">Join Session</button>', 'Session Started! 🚀', 'info', 15000);
-        }
-      </script>
-    "
-
-    Turbo::StreamsChannel.broadcast_append_to(
-      "user_#{participant.id}_notifications",
-      target: "toast_container",
-      html: toast_script
     )
   end
 
@@ -337,26 +348,6 @@ class StoriesController < ApplicationController
       duration: 15000
     )
 
-    # Enhanced notification for the first turn participant using Manual JS system
-    toast_script = "
-      <script>
-        if (window.showToast) {
-          // Create custom toast for first turn with redirect button
-          const message = '#{j("The story session has started and it's YOUR TURN! You have #{@story.turn_time_limit_minutes} minutes to begin.")}';
-          const chatUrl = '#{j(chat_story_path(@story))}';
-          
-          // Show the toast with redirect button
-          window.showToast(message + ' <br><button onclick=\"window.location.href=\\'' + chatUrl + '\\';\" class=\"mt-2 px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 text-sm font-medium\">Start Writing!</button>', 'Your Turn to Start! 🎯', 'success', 20000);
-        }
-      </script>
-    "
-
-    Turbo::StreamsChannel.broadcast_append_to(
-      "user_#{first_participant.id}_notifications",
-      target: "toast_container",
-      html: toast_script
-    )
-
     # Also create a persistent notification
     first_participant.notifications.create!(
       message: "The story session has started! It's your turn to begin \"#{@story.title}\". You have #{@story.turn_time_limit_minutes} minutes.",
@@ -366,58 +357,25 @@ class StoriesController < ApplicationController
   end
 
   def notify_story_creator_of_leave(leaving_user)
-    # Create notification for the story creator
+    # Use username as fallback if full_name is blank
+    user_display_name = leaving_user.full_name.presence || leaving_user.username.presence || "A user"
+
+    # Reload story to get accurate participant count
+    @story.reload
+
+    # Create notification for the story creator with accurate participant count
     @story.creator.notifications.create!(
-      message: "#{leaving_user.full_name} has left your story \"#{@story.title}\". #{@story.participants_count}/#{@story.max_participants} participants now.",
+      message: "#{user_display_name} has left your story \"#{@story.title}\". #{@story.participants.count}/#{@story.max_participants} participants now.",
       notifiable: @story,
       notification_type: "user_left"
     )
 
-    # Send real-time toast notification to story creator
-    broadcast_toast_to_user(
-      @story.creator,
-      "#{leaving_user.full_name} left \"#{@story.title}\". #{@story.participants_count}/#{@story.max_participants} participants now.",
-      type: "warning",
-      title: "Participant Left 👋",
-      duration: 5000
-    )
-
-    # Send toast notifications to all remaining participants (excluding creator)
-    remaining_participants = @story.participants.where.not(id: @story.creator.id)
-    remaining_participants.each do |participant|
-      broadcast_toast_to_user(
-        participant,
-        "#{leaving_user.full_name} left the story \"#{@story.title}\".",
-        type: "info",
-        title: "Member Left 👋",
-        duration: 4000
-      )
-    end
+    # Toast notifications for leave handled by Participation model
 
     # Broadcast real-time updates to refresh the UI
     broadcast_story_updates_after_leave
   end
 
-  def notify_story_owner_of_join(joining_user)
-    # Don't notify if the owner is joining their own story
-    return if @story.creator == joining_user
-    
-    # Create notification for the story creator
-    @story.creator.notifications.create!(
-      message: "#{joining_user.full_name} has joined your story \"#{@story.title}\". #{@story.participants_count}/#{@story.max_participants} participants now.",
-      notifiable: @story,
-      notification_type: "user_joined"
-    )
-
-    # Send real-time JS Info toast notification to story creator
-    broadcast_toast_to_user(
-      @story.creator,
-      "#{joining_user.full_name} joined your story \"#{@story.title}\"! #{@story.participants_count}/#{@story.max_participants} participants now.",
-      type: "info",
-      title: "New Participant! 🎉",
-      duration: 6000
-    )
-  end
 
   def broadcast_story_updates_after_leave
     # Update the action buttons section for all viewers
@@ -455,5 +413,66 @@ class StoriesController < ApplicationController
       target: "story_stats",
       html: stats_html
     )
+  end
+
+  def broadcast_pause_state_to_all_participants(paused:)
+    story_session = @story.story_session
+    return unless story_session
+
+    toast_message = paused ?
+      "The story session has been paused by #{current_user.name}. Contributions are disabled until the session is resumed." :
+      "The story session has been resumed by #{current_user.name}. You can continue contributing!"
+    toast_title = paused ? "Session Paused ⏸️" : "Session Resumed ▶️"
+    toast_type = paused ? "warning" : "success"
+
+    @story.participants.each do |participant|
+      # Send toast notification to all OTHER participants
+      if participant != current_user
+        broadcast_toast_to_user(participant, toast_message, type: toast_type, title: toast_title, duration: 8000)
+
+        # Create persistent notification
+        participant.notifications.create!(
+          message: toast_message,
+          notifiable: @story,
+          notification_type: paused ? "session_paused" : "session_resumed"
+        )
+      end
+
+      # Broadcast updated contribution form (disabled when paused)
+      form_html = ApplicationController.render(
+        partial: "stories/contribution_form",
+        locals: { story: @story, contribution: StoryContribution.new(story: @story), current_user: participant }
+      )
+
+      # Broadcast updated turn indicator (shows paused state)
+      indicator_html = ApplicationController.render(
+        partial: "stories/current_turn_indicator",
+        locals: { story_session: story_session, current_user: participant }
+      )
+
+      # Broadcast updated chat header (shows paused badge + pause/resume button)
+      header_html = ApplicationController.render(
+        partial: "stories/chat_session_controls",
+        locals: { story: @story, story_session: story_session, current_user: participant }
+      )
+
+      Turbo::StreamsChannel.broadcast_replace_to(
+        "story_#{@story.id}_user_#{participant.id}",
+        target: "new_contribution_form",
+        html: form_html
+      )
+
+      Turbo::StreamsChannel.broadcast_replace_to(
+        "story_#{@story.id}_user_#{participant.id}",
+        target: "current_turn_indicator",
+        html: indicator_html
+      )
+
+      Turbo::StreamsChannel.broadcast_replace_to(
+        "story_#{@story.id}_user_#{participant.id}",
+        target: "chat_session_controls",
+        html: header_html
+      )
+    end
   end
 end

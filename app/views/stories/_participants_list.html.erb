@@ -1,0 +1,18 @@
+<div id="participants_list" class="space-y-3">
+  <% participants.each do |participant| %>
+    <div class="flex items-center space-x-3">
+      <div class="flex-shrink-0">
+        <% if story_session&.current_turn == participant %>
+          <div class="w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
+        <% else %>
+          <div class="w-3 h-3 bg-gray-300 rounded-full"></div>
+        <% end %>
+      </div>
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-medium text-gray-900"><%= participant.name %></p>
+        <% participation = participant.participations.find_by(story: story_session&.story) %>
+        <p class="text-xs text-gray-500"><%= participation&.role&.humanize || "Participant" %></p>
+      </div>
+    </div>
+  <% end %>
+</div>

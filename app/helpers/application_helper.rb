@@ -50,9 +50,29 @@ module ApplicationHelper
     link_to(text, "#", onclick: onclick, class: css_classes, **options.except(:class))
   end
   
-  # Generate JavaScript for showing toast (useful in Turbo Stream responses)
+  # Generate a toast trigger element (useful in Turbo Stream responses)
   def toast_script(message, title = nil, type = "info", duration = nil)
-    duration_param = duration ? ", #{duration}" : ""
-    raw "<script>window.show#{type.capitalize}Toast('#{j(message)}'#{title ? ", '#{j(title)}'" : ''}#{duration_param});</script>"
+    dur = duration || 5000
+    content_tag(:div, nil,
+      data: { toast_trigger: "", toast_message: message, toast_title: title || "", toast_type: type, toast_duration: dur },
+      style: "display:none"
+    )
+  end
+
+  # Helper to display story status message
+  def story_status_message(story, user)
+    if story.draft?
+      "Story is in draft mode"
+    elsif story.in_progress?
+      "Story session in progress"
+    elsif story.completed?
+      "Story completed"
+    elsif story.cancelled?
+      "Story cancelled"
+    elsif story.participants.include?(user)
+      "You're participating in this story"
+    else
+      "Story is #{story.status.humanize.downcase}"
+    end
   end
 end

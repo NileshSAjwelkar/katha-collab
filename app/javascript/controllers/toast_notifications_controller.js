@@ -98,7 +98,9 @@ export default class extends Controller {
     const toast = document.createElement('div')
     toast.id = toastId
     toast.className = 'max-w-sm w-full bg-white border-l-4 rounded-lg shadow-xl transform translate-x-full opacity-0 transition-all duration-500 ease-out hover:shadow-2xl relative'
-    toast.classList.add(this.getTypeClasses(type))
+    // Add type-specific classes by splitting the string
+    const typeClasses = this.getTypeClasses(type).split(' ')
+    toast.classList.add(...typeClasses)
     
     toast.innerHTML = `
       <div class="flex items-start p-4">

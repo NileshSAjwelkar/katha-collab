@@ -69,7 +69,7 @@ class StorySession < ApplicationRecord
   end
 
   def end_session!(ended_by: nil)
-    return false unless active?
+    return false unless active? || paused?
 
     self.status = :completed
     self.ended_at = Time.current
@@ -78,6 +78,26 @@ class StorySession < ApplicationRecord
 
     # Update story status to completed
     story.update!(status: :completed)
+
+    true
+  end
+
+  def pause_session!
+    return false unless active?
+
+    self.status = :paused
+    self.paused_at = Time.current
+    save!
+
+    true
+  end
+
+  def resume_session!
+    return false unless paused?
+
+    self.status = :active
+    self.paused_at = nil
+    save!
 
     true
   end

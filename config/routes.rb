@@ -18,6 +18,7 @@ Rails.application.routes.draw do
       post :info_example
       post :custom_example
       post :realtime_example
+      post :broadcast_test_example
       post :multiple_example
       post :persistent_example
       # Stimulus toast examples
@@ -33,6 +34,8 @@ Rails.application.routes.draw do
       post :join
       delete :leave
       post :start_session
+      post :pause_session
+      post :resume_session
       get :end_session  # GET route for confirmation page
       post :end_session # POST route for actual action
       get :chat

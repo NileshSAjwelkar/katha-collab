@@ -1,0 +1,38 @@
+<% viewer = local_assigns[:current_user] || (defined?(current_user) ? current_user : nil) %>
+<div id="chat_session_controls" class="flex items-center space-x-4 mt-2">
+  <% if story_session %>
+    <span class="text-sm text-gray-600">
+      Session: <%= story_session.started_at&.strftime("%I:%M %p") || "Starting..." %>
+      <% if story_session.expires_at %>
+        - <%= story_session.expires_at.strftime("%I:%M %p") %>
+      <% end %>
+    </span>
+
+    <% if story_session.paused? %>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+        ⏸️ Paused
+      </span>
+    <% elsif story_session.active? %>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+        Active
+      </span>
+    <% else %>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+        <%= story_session.status.humanize %>
+      </span>
+    <% end %>
+
+    <% if story_session.expires_at && story_session.active? %>
+      <span class="text-sm text-gray-500" id="session-timer">
+        <!-- Timer will be updated via JavaScript -->
+      </span>
+    <% end %>
+  <% else %>
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+      No Active Session
+    </span>
+    <span class="text-sm text-gray-600">
+      This story doesn't have an active session yet.
+    </span>
+  <% end %>
+</div>

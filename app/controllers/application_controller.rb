@@ -32,28 +32,31 @@ class ApplicationController < ActionController::Base
 
   # Toast notification broadcasting method - made as class method for model access
   def self.broadcast_toast_to_user(user, message, type: "info", title: nil, duration: 5000)
-    Rails.logger.info "=== BROADCASTING TOAST to user #{user.id}: #{title} - #{message} ==="
+    Rails.logger.info "=== BROADCASTING TOAST to user #{user.id}: title='#{title}' message='#{message}' type='#{type}' duration=#{duration} ==="
 
-    # Determine the correct toast function based on type
-    toast_function = case type.to_s
-                     when "success" then "showSuccessToast"
-                     when "error" then "showErrorToast"
-                     when "warning" then "showWarningToast"
-                     else "showInfoToast"
-                     end
+    # Defensive: skip sending if message is blank
+    if message.blank?
+      Rails.logger.warn "[TOAST] Skipped sending toast to user #{user.id} because message is blank. Title: #{title.inspect}"
+      return
+    end
 
-    # Create JavaScript to call the appropriate Manual JS Toast function
-    toast_script = "<script>
-      if (typeof window !== 'undefined' && window.#{toast_function}) {
-        window.#{toast_function}('#{j(message)}', '#{j(title)}', #{duration});
-      }
-    </script>"
+    # HTML-escape the values for safe embedding in data attributes
+    escaped_message = ERB::Util.html_escape(message.to_s)
+    escaped_title = ERB::Util.html_escape((title || "").to_s)
+    escaped_type = ERB::Util.html_escape(type.to_s)
+
+    # Use a data-attribute trigger element instead of <script> tags.
+    # A MutationObserver on #toast_container picks this up, fires the toast,
+    # and immediately removes the element so it never persists in the DOM/cache.
+    toast_html = "<div data-toast-trigger data-toast-message=\"#{escaped_message}\" data-toast-title=\"#{escaped_title}\" data-toast-type=\"#{escaped_type}\" data-toast-duration=\"#{duration}\" style=\"display:none\"></div>"
+
+    Rails.logger.info "=== TOAST HTML: #{toast_html} ==="
 
     # Broadcast via Turbo Stream
     Turbo::StreamsChannel.broadcast_append_to(
       "user_#{user.id}_notifications",
       target: "toast_container",
-      html: toast_script
+      html: toast_html
     )
 
     Rails.logger.info "=== TOAST BROADCAST COMPLETED ==="

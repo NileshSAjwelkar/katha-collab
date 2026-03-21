@@ -8,24 +8,84 @@ class StoryContributionsController < ApplicationController
     @contribution = @story.story_contributions.build(contribution_params)
     @contribution.user = current_user
 
-    if @contribution.save
-      # Create notifications for other participants
-      create_contribution_notifications(@contribution)
+    respond_to do |format|
+      if @contribution.save
+        # --- Turbo Stream Chat Broadcast ---
+        Turbo::StreamsChannel.broadcast_append_to(
+          "story_#{@story.id}_chat",
+          target: "contributions",
+          html: ApplicationController.render(
+            partial: "stories/contribution",
+            locals: { contribution: @contribution, sender: current_user }
+          )
+        )
 
-      # Advance to next participant's turn
-      @story.story_session&.advance_turn!
+        # Remove the "No contributions yet" placeholder if present
+        Turbo::StreamsChannel.broadcast_remove_to(
+          "story_#{@story.id}_chat",
+          target: "no_contributions_placeholder"
+        )
 
-      # Send turn notification to the next participant
-      send_turn_notification
+        # --- Broadcast contribution to StoryContributionsChannel for real-time updates ---
+        broadcast_contribution(@contribution)
 
-      redirect_to chat_story_path(@story), notice: "Your contribution has been added!"
-    else
-      @story_session = @story.story_session
-      @contributions = @story.story_contributions.includes(:user).ordered
-      @new_contribution = @contribution
-      @participants = @story.participants.includes(:participations)
+        # --- Toast Notification to All Other Participants ---
+        other_participants = @story.participants.where.not(id: current_user.id)
+        other_participants.each do |participant|
+          toast_html = '<div data-toast-trigger data-toast-message="A new message was added to the chat!" data-toast-title="New Message" data-toast-type="info" data-toast-duration="4000" style="display:none"></div>'
+          Turbo::StreamsChannel.broadcast_append_to(
+            "user_#{participant.id}_notifications",
+            target: "toast_container",
+            html: toast_html
+          )
+        end
 
-      render "stories/chat", status: :unprocessable_entity
+        # Create notifications for other participants (persistent)
+        create_contribution_notifications(@contribution)
+
+        # Advance to next participant's turn
+        @story.story_session&.advance_turn!
+
+        # Send turn notification to the next participant
+        send_turn_notification
+
+        # Broadcast updated turn UI to all participants on the chat page
+        broadcast_turn_ui_to_all_participants
+
+        format.turbo_stream do
+          render turbo_stream: [
+            # Update the current turn indicator
+            turbo_stream.replace("current_turn_indicator", partial: "stories/current_turn_indicator", locals: { story_session: @story.story_session, current_user: current_user }),
+            # Update the participants list to show who's turn it is
+            turbo_stream.replace("participants_list", partial: "stories/participants_list", locals: { participants: @story.participants, story_session: @story.story_session }),
+            # Clear the form (replace since partial includes wrapper div)
+            turbo_stream.replace("new_contribution_form", partial: "stories/contribution_form", locals: { story: @story, contribution: StoryContribution.new(story: @story), current_user: current_user }),
+            # Show success toast
+            turbo_stream.append("toast_container", partial: "shared/toast", locals: {
+              message: "Your contribution has been added!",
+              title: "Success",
+              type: "success"
+            })
+          ]
+        end
+
+        format.html { redirect_to chat_story_path(@story), notice: "Your contribution has been added!" }
+      else
+        @story_session = @story.story_session
+        @contributions = @story.story_contributions.includes(:user).ordered
+        @new_contribution = @contribution
+        @participants = @story.participants.includes(:participations)
+
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace(
+            "new_contribution_form",
+            partial: "stories/contribution_form",
+            locals: { story: @story, contribution: @contribution, current_user: current_user }
+          )
+        end
+
+        format.html { render "stories/chat", status: :unprocessable_entity }
+      end
     end
   end
 
@@ -88,9 +148,68 @@ class StoryContributionsController < ApplicationController
       notification_type: "turn_notification"
     )
 
-    # Log notification instead of broadcasting for now
-    # This prevents the missing template error while maintaining the interface
-    Rails.logger.info "=== TURN NOTIFICATION: Next turn for #{next_participant.id} in story #{@story.id} ==="
-    # TODO: Implement proper Turbo Stream broadcasting for Manual JS Toast system
+    # Broadcast turn notification to the next participant
+    broadcast_turn_notification(next_participant)
+  end
+
+  def broadcast_contribution(contribution)
+    # Broadcast to all participants in the story via StoryContributionsChannel
+    StoryContributionsChannel.broadcast_contribution(@story, contribution)
+  end
+
+  def broadcast_turn_notification(user)
+    # Broadcast turn notification via ActionCable using data-attribute trigger
+    message = ERB::Util.html_escape("It's your turn to add to \"#{@story.title}\"! You have #{@story.turn_time_limit_minutes} minutes to contribute.")
+    title = ERB::Util.html_escape("Your Turn!")
+    toast_html = "<div data-toast-trigger data-toast-message=\"#{message}\" data-toast-title=\"#{title}\" data-toast-type=\"turn\" data-toast-duration=\"10000\" style=\"display:none\"></div>"
+    Turbo::StreamsChannel.broadcast_append_to(
+      "user_#{user.id}_notifications",
+      target: "toast_container",
+      html: toast_html
+    )
+  end
+
+  def broadcast_turn_ui_to_all_participants
+    story_session = @story.story_session
+    return unless story_session
+
+    @story.participants.each do |participant|
+      # Render the contribution form for this specific participant
+      form_html = ApplicationController.render(
+        partial: "stories/contribution_form",
+        locals: { story: @story, contribution: StoryContribution.new(story: @story), current_user: participant }
+      )
+
+      # Render the turn indicator for this specific participant
+      indicator_html = ApplicationController.render(
+        partial: "stories/current_turn_indicator",
+        locals: { story_session: story_session, current_user: participant }
+      )
+
+      # Render the participants list (same for everyone)
+      participants_html = ApplicationController.render(
+        partial: "stories/participants_list",
+        locals: { participants: @story.participants, story_session: story_session }
+      )
+
+      # Broadcast to the per-user channel on the chat page
+      Turbo::StreamsChannel.broadcast_replace_to(
+        "story_#{@story.id}_user_#{participant.id}",
+        target: "new_contribution_form",
+        html: form_html
+      )
+
+      Turbo::StreamsChannel.broadcast_replace_to(
+        "story_#{@story.id}_user_#{participant.id}",
+        target: "current_turn_indicator",
+        html: indicator_html
+      )
+
+      Turbo::StreamsChannel.broadcast_replace_to(
+        "story_#{@story.id}_user_#{participant.id}",
+        target: "participants_list",
+        html: participants_html
+      )
+    end
   end
 end

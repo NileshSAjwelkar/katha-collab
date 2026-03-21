@@ -11,3 +11,7 @@
 //= link controllers/notifications_controller.js
 //= link controllers/sidebar_controller.js
 //= link controllers/toast_notifications_controller.js
+
+// Channels JavaScript files
+//= link channels/consumer.js
+//= link channels/index.js

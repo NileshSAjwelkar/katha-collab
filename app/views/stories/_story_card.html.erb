@@ -1,10 +1,17 @@
 <%# Story card partial for stories index %>
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-300 overflow-hidden">
+  <!-- Status badge at top -->
+  <div class="px-6 pt-6">
+    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium <%= story_status_classes(story.status) %>">
+      <%= story.status.humanize %>
+    </span>
+  </div>
+
   <div class="p-6">
     <h3 class="text-xl font-semibold text-gray-900 mb-2">
-      <%= story.title %>
+      <%= link_to story.title, story_path(story), class: "hover:underline text-blue-700" %>
     </h3>
-    
+
     <% if story.theme.present? %>
       <div class="mb-4">
         <span class="text-sm text-blue-600 font-medium">
@@ -12,7 +19,7 @@
         </span>
       </div>
     <% end %>
-    
+
     <% if story.genre.present? %>
       <div class="mb-4">
         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
@@ -20,7 +27,7 @@
         </span>
       </div>
     <% end %>
-    
+
     <div class="flex items-center text-sm text-gray-500 mb-4">
       <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
@@ -30,21 +37,27 @@
         / <%= story.max_participants %> max
       <% end %>
     </div>
-    
+
     <div class="text-sm text-gray-500 mb-4">
       Created by <%= story.creator.username || story.creator.email.split('@').first %>
+      <span class="block text-xs text-gray-400"><%= time_ago_in_words(story.created_at) %> ago</span>
     </div>
-    
+
     <% if defined?(current_user) && current_user %>
       <% if story.can_join?(current_user) %>
-        <%= button_to "Join Story", join_story_path(story), method: :post, 
+        <%= button_to "Join Story", join_story_path(story), method: :post,
               class: "w-full bg-yellow-500 hover:bg-yellow-600 text-white font-medium py-3 px-4 rounded-lg transition duration-150 ease-in-out border-none cursor-pointer" %>
       <% elsif story.creator == current_user && story.ready_to_start? %>
-        <%= button_to "Start Session", start_session_story_path(story), method: :post, 
+        <%= button_to "Start Session", start_session_story_path(story), method: :post,
               class: "w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-3 px-4 rounded-lg transition duration-150 ease-in-out border-none cursor-pointer" %>
       <% elsif story.current_session&.active? && story.participations.exists?(user: current_user) %>
-        <%= link_to "Join Chat", chat_story_path(story), 
+        <%= link_to "Join Chat", chat_story_path(story),
               class: "w-full bg-orange-600 hover:bg-orange-700 text-white font-medium py-3 px-4 rounded-lg transition duration-150 ease-in-out text-center block" %>
+      <% else %>
+        <!-- Show story status when user can't take action -->
+        <div class="w-full py-3 px-4 bg-gray-100 text-gray-600 text-center rounded-lg text-sm font-medium">
+          <%= story_status_message(story, current_user) %>
+        </div>
       <% end %>
     <% end %>
   </div>

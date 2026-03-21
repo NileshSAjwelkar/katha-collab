@@ -45,28 +45,30 @@ class ExamplesController < ApplicationController
   def realtime_example
     respond_to do |format|
       format.turbo_stream do
-        # Broadcast directly to page without redirect
-        render turbo_stream: turbo_stream.append("toast_container", "
-          <script>
-            window.showSuccessToast('Real-time notification sent!', 'Live Update');
-          </script>
-        ")
+        render turbo_stream: turbo_stream.append("toast_container",
+          '<div data-toast-trigger data-toast-message="Real-time notification sent!" data-toast-title="Live Update" data-toast-type="success" data-toast-duration="5000" style="display:none"></div>'.html_safe
+        )
       end
       format.html { redirect_to examples_path }
     end
+  end
+
+  # Example: Test broadcast toast (via ActionCable to current user)
+  def broadcast_test_example
+    broadcast_toast_to_user(current_user, "Broadcast test at #{Time.now.strftime('%H:%M:%S')}", type: "info", title: "Broadcast Test 🧪", duration: 8000)
+    head :ok
   end
 
   # Example: Multiple toasts at once
   def multiple_example
     respond_to do |format|
       format.turbo_stream do
-        render turbo_stream: turbo_stream.append("toast_container", "
-          <script>
-            setTimeout(() => window.showInfoToast('First message', 'Step 1'), 100);
-            setTimeout(() => window.showWarningToast('Second message', 'Step 2'), 800);
-            setTimeout(() => window.showSuccessToast('All done!', 'Step 3'), 1500);
-          </script>
-        ")
+        triggers = [
+          '<div data-toast-trigger data-toast-message="First message" data-toast-title="Step 1" data-toast-type="info" data-toast-duration="5000" style="display:none"></div>',
+          '<div data-toast-trigger data-toast-message="Second message" data-toast-title="Step 2" data-toast-type="warning" data-toast-duration="5000" style="display:none"></div>',
+          '<div data-toast-trigger data-toast-message="All done!" data-toast-title="Step 3" data-toast-type="success" data-toast-duration="5000" style="display:none"></div>'
+        ].join
+        render turbo_stream: turbo_stream.append("toast_container", triggers.html_safe)
       end
       format.html do
         flash_info("Multiple toasts demonstration completed!")

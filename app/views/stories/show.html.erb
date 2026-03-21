@@ -19,9 +19,7 @@
           </div>
         </div>
         
-        <div id="story_actions" class="flex items-center space-x-3">
-          <%= render 'action_buttons', story: @story %>
-        </div>
+        <%= render 'action_buttons', story: @story %>
       </div>
       
       <% if @story.description.present? %>

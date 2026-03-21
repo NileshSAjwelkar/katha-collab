@@ -1,7 +1,5 @@
 <% content_for :title, "Notifications" %>
 
-<%= turbo_stream_from "user_#{current_user.id}_notifications" %>
-
 <div class="p-6">
   <div class="flex justify-between items-center mb-6">
     <h1 class="text-2xl font-bold text-gray-900">Notifications</h1>
